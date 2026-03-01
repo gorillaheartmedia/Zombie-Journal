@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Contact List - Zombie Journal</title>
+  <style>
+    .contactWrap{
+      width:min(1480px, calc(100% - 28px));
+      margin:0 auto;
+    }
+    .contactSheet{
+      padding:22px;
+      border-radius:20px;
+      background:linear-gradient(180deg, rgba(241,230,208,.98), rgba(223,203,168,.98));
+      border:1px solid rgba(79,56,40,.16);
+      box-shadow:var(--shadow);
+      color:var(--ink);
+    }
+    .contactMeta{
+      display:grid;
+      grid-template-columns:1.1fr .7fr;
+      gap:14px;
+    }
+    .contactHeader{
+      display:grid;
+      grid-template-columns:1.1fr 1fr 1fr .9fr 1.1fr auto;
+      gap:10px;
+      padding:0 14px 8px;
+      color:#6c5643;
+      font-size:.88rem;
+      font-weight:700;
+      letter-spacing:.03em;
+      border-bottom:1px solid rgba(94,76,59,.18);
+      margin-top:18px;
+    }
+    .contactTable{
+      display:grid;
+      gap:8px;
+      margin-top:8px;
+    }
+    .contactRow{
+      display:grid;
+      grid-template-columns:1.1fr 1fr 1fr .9fr 1.1fr auto;
+      gap:8px;
+      align-items:end;
+      padding:12px 14px;
+      border-radius:12px;
+      background:rgba(255,255,255,.45);
+      border:1px solid rgba(94,76,59,.14);
+    }
+    .contactRow label{
+      display:none;
+    }
+    .contactRow input{
+      min-height:44px;
+    }
+    .historyPanel{
+      margin-top:18px;
+    }
+    @media (max-width:980px){
+      .contactWrap{width:min(100% - 18px, 1480px)}
+      .contactMeta{grid-template-columns:1fr}
+      .contactHeader{display:none}
+      .contactRow{grid-template-columns:1fr}
+      .contactRow label{display:block}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Contact List</h1>
+          <div class="subtitle">Keep important people, emergency details, and quick notes in one clean, exportable list.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="contactWrap">
+    <section class="contactSheet">
+      <div class="toolHead" style="padding:0 0 10px;">
+        <span class="toolTag">Contacts</span>
+        <h2>Track Important People</h2>
+        <p>Add names, phone numbers, email addresses, roles, and notes in a simple row-based sheet.</p>
+      </div>
+
+      <div class="toolBody" style="padding:0;">
+        <div class="contactMeta">
+          <div class="field">
+            <label for="contactListName">List name</label>
+            <input id="contactListName" type="text" placeholder="Example: Family + emergency contacts" />
+          </div>
+          <div class="field">
+            <label for="contactListDate">List date</label>
+            <input id="contactListDate" type="date" />
+          </div>
+        </div>
+
+        <div class="contactHeader">
+          <div>Name</div>
+          <div>Phone</div>
+          <div>Email</div>
+          <div>Role</div>
+          <div>Notes</div>
+          <div></div>
+        </div>
+
+        <div id="contactRows" class="contactTable"></div>
+
+        <div class="saveRow sheetFooter">
+          <button id="btnAddRow" class="btn-paper" type="button">Add Contact</button>
+          <div class="goalActions">
+            <button id="btnExportCsv" class="btn-ghost btn-small" type="button">Export CSV</button>
+            <button id="btnSave" class="btn-blood" type="button">Save Contact Snapshot</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel historyPanel">
+      <div class="panelHead">
+        <h2>Recent Contact Snapshots</h2>
+        <p>Keep a running record of your contact lists and export them when needed.</p>
+      </div>
+      <div class="panelBody">
+        <div id="recentContacts" class="recentList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      contactListName: document.getElementById("contactListName"),
+      contactListDate: document.getElementById("contactListDate"),
+      contactRows: document.getElementById("contactRows"),
+      btnAddRow: document.getElementById("btnAddRow"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      btnSave: document.getElementById("btnSave"),
+      recentContacts: document.getElementById("recentContacts"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function addRow(contact){
+      const row = document.createElement("div");
+      row.className = "contactRow";
+      row.innerHTML = `
+        <div class="field">
+          <label>Name</label>
+          <input data-field="name" type="text" placeholder="Full name" value="${contact && contact.name ? contact.name : ""}" />
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input data-field="phone" type="text" placeholder="Phone number" value="${contact && contact.phone ? contact.phone : ""}" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input data-field="email" type="text" placeholder="Email address" value="${contact && contact.email ? contact.email : ""}" />
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <input data-field="role" type="text" placeholder="Friend, doctor, work..." value="${contact && contact.role ? contact.role : ""}" />
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <input data-field="notes" type="text" placeholder="Emergency, preferred contact, address..." value="${contact && contact.notes ? contact.notes : ""}" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn-blood btn-small" type="button">Remove</button>
+        </div>
+      `;
+
+      row.querySelector("button").addEventListener("click", () => row.remove());
+      els.contactRows.appendChild(row);
+    }
+
+    function collectRows(){
+      return [...els.contactRows.querySelectorAll(".contactRow")].map(row => ({
+        name: row.querySelector('[data-field="name"]').value.trim(),
+        phone: row.querySelector('[data-field="phone"]').value.trim(),
+        email: row.querySelector('[data-field="email"]').value.trim(),
+        role: row.querySelector('[data-field="role"]').value.trim(),
+        notes: row.querySelector('[data-field="notes"]').value.trim()
+      })).filter(contact => contact.name || contact.phone || contact.email || contact.role || contact.notes);
+    }
+
+    function renderRecentContacts(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "contact").slice(0, 6);
+      els.recentContacts.innerHTML = "";
+      if(!records.length){
+        els.recentContacts.innerHTML = '<div class="empty">No contact snapshots saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentContacts.appendChild(item);
+      });
+    }
+
+    els.contactListDate.value = ZombieJournal.todayISO();
+    addRow();
+    addRow();
+    renderRecentContacts();
+
+    els.btnAddRow.addEventListener("click", () => addRow());
+    els.btnExportCsv.addEventListener("click", () => {
+      const date = els.contactListDate.value || ZombieJournal.todayISO();
+      const rows = collectRows().map(contact => ({
+        list_name: els.contactListName.value.trim(),
+        list_date: date,
+        name: contact.name,
+        phone: contact.phone,
+        email: contact.email,
+        role: contact.role,
+        notes: contact.notes
+      }));
+      ZombieJournal.downloadCSV(`contacts-${date}.csv`, rows);
+      toast("Contacts exported to CSV.");
+    });
+    els.btnSave.addEventListener("click", () => {
+      const contacts = collectRows();
+      const date = els.contactListDate.value || ZombieJournal.todayISO();
+      const details = {
+        listName: els.contactListName.value.trim(),
+        contacts,
+        contactDate: date
+      };
+      const summary = `${contacts.length} contacts saved.`;
+      ZombieJournal.addRecord("contact", summary, details, date);
+      renderRecentContacts();
+      toast("Contact snapshot saved.");
+    });
+  </script>
+</body>
+</html>

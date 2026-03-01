@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Budget Planner - Zombie Journal</title>
+  <style>
+    .moneyGrid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    .moneyCard{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,251,243,.72);
+      border:1px solid rgba(94,76,59,.18);
+    }
+    .moneyCard h3{
+      margin:0 0 12px;
+      color:#2f2218;
+      font-size:1.1rem;
+    }
+    .moneySummary{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:12px;
+    }
+    .moneyStat{
+      padding:14px;
+      border-radius:16px;
+      background:#f8f1e3;
+      border:1px solid rgba(79,56,40,.14);
+      color:#32251b;
+    }
+    .moneyStat strong{
+      display:block;
+      font-size:1.4rem;
+    }
+    @media (max-width:900px){
+      .moneyGrid,.moneySummary{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Budget Planner</h1>
+          <div class="subtitle">Map the money coming in, the money going out, and what is actually left before stress starts improvising.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Budget</span>
+          <h2>Plan The Numbers</h2>
+          <p>Use this to track a week or month, estimate key spending buckets, and see the remaining balance clearly.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid3">
+            <div class="field">
+              <label for="budgetName">Budget name</label>
+              <input id="budgetName" type="text" placeholder="Example: April reset budget" />
+            </div>
+            <div class="field">
+              <label for="budgetStart">Start date</label>
+              <input id="budgetStart" type="date" />
+            </div>
+            <div class="field">
+              <label for="budgetPeriod">Period</label>
+              <select id="budgetPeriod">
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="moneyGrid" style="margin-top:16px;">
+            <section class="moneyCard">
+              <h3>Income</h3>
+              <div class="field">
+                <label for="incomeMain">Main income</label>
+                <input id="incomeMain" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="incomeExtra">Extra income</label>
+                <input id="incomeExtra" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+            </section>
+
+            <section class="moneyCard">
+              <h3>Fixed Costs</h3>
+              <div class="field">
+                <label for="expenseHousing">Housing</label>
+                <input id="expenseHousing" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="expenseUtilities">Utilities</label>
+                <input id="expenseUtilities" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="expenseTransport">Transport</label>
+                <input id="expenseTransport" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+            </section>
+
+            <section class="moneyCard">
+              <h3>Flexible Spending</h3>
+              <div class="field">
+                <label for="expenseFood">Food</label>
+                <input id="expenseFood" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="expenseFun">Fun / extras</label>
+                <input id="expenseFun" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="expenseOther">Other spending</label>
+                <input id="expenseOther" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+            </section>
+
+            <section class="moneyCard">
+              <h3>Goals</h3>
+              <div class="field">
+                <label for="savingsTarget">Savings / debt payment</label>
+                <input id="savingsTarget" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="budgetNotes">Budget notes</label>
+                <textarea id="budgetNotes" placeholder="What needs watching this period?"></textarea>
+              </div>
+            </section>
+          </div>
+
+          <div class="moneySummary" style="margin-top:16px;">
+            <div class="moneyStat"><strong id="totalIncome">$0.00</strong><span>Total income</span></div>
+            <div class="moneyStat"><strong id="totalExpenses">$0.00</strong><span>Total expenses</span></div>
+            <div class="moneyStat"><strong id="totalSavings">$0.00</strong><span>Savings goal</span></div>
+            <div class="moneyStat"><strong id="remainingBalance">$0.00</strong><span>Remaining balance</span></div>
+          </div>
+
+          <div class="saveRow">
+            <span class="muted">Saves this budget as one planner snapshot in the archive.</span>
+            <button id="btnSave" class="btn-blood" type="button">Save Budget Plan</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Budgets</h2>
+          <p>Keep snapshots over time so you can compare how your spending changes.</p>
+        </div>
+        <div class="panelBody">
+          <div id="recentBudgets" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      budgetName: document.getElementById("budgetName"),
+      budgetStart: document.getElementById("budgetStart"),
+      budgetPeriod: document.getElementById("budgetPeriod"),
+      incomeMain: document.getElementById("incomeMain"),
+      incomeExtra: document.getElementById("incomeExtra"),
+      expenseHousing: document.getElementById("expenseHousing"),
+      expenseUtilities: document.getElementById("expenseUtilities"),
+      expenseTransport: document.getElementById("expenseTransport"),
+      expenseFood: document.getElementById("expenseFood"),
+      expenseFun: document.getElementById("expenseFun"),
+      expenseOther: document.getElementById("expenseOther"),
+      savingsTarget: document.getElementById("savingsTarget"),
+      budgetNotes: document.getElementById("budgetNotes"),
+      totalIncome: document.getElementById("totalIncome"),
+      totalExpenses: document.getElementById("totalExpenses"),
+      totalSavings: document.getElementById("totalSavings"),
+      remainingBalance: document.getElementById("remainingBalance"),
+      btnSave: document.getElementById("btnSave"),
+      recentBudgets: document.getElementById("recentBudgets"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function amount(value){
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function currency(value){
+      return value.toLocaleString(undefined, { style: "currency", currency: "USD" });
+    }
+
+    function compute(){
+      const income = amount(els.incomeMain.value) + amount(els.incomeExtra.value);
+      const expenses =
+        amount(els.expenseHousing.value) +
+        amount(els.expenseUtilities.value) +
+        amount(els.expenseTransport.value) +
+        amount(els.expenseFood.value) +
+        amount(els.expenseFun.value) +
+        amount(els.expenseOther.value);
+      const savings = amount(els.savingsTarget.value);
+      const remaining = income - expenses - savings;
+
+      els.totalIncome.textContent = currency(income);
+      els.totalExpenses.textContent = currency(expenses);
+      els.totalSavings.textContent = currency(savings);
+      els.remainingBalance.textContent = currency(remaining);
+
+      return { income, expenses, savings, remaining };
+    }
+
+    function renderRecentBudgets(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "budget").slice(0, 6);
+      els.recentBudgets.innerHTML = "";
+      if(!records.length){
+        els.recentBudgets.innerHTML = '<div class="empty">No budget plans saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentBudgets.appendChild(item);
+      });
+    }
+
+    els.budgetStart.value = ZombieJournal.todayISO();
+    [
+      els.incomeMain, els.incomeExtra, els.expenseHousing, els.expenseUtilities,
+      els.expenseTransport, els.expenseFood, els.expenseFun, els.expenseOther, els.savingsTarget
+    ].forEach(input => input.addEventListener("input", compute));
+
+    compute();
+    renderRecentBudgets();
+
+    els.btnSave.addEventListener("click", () => {
+      const totals = compute();
+      const startDate = els.budgetStart.value || ZombieJournal.todayISO();
+      const details = {
+        budgetName: els.budgetName.value.trim(),
+        period: els.budgetPeriod.value,
+        startDate,
+        incomeMain: amount(els.incomeMain.value),
+        incomeExtra: amount(els.incomeExtra.value),
+        expenseHousing: amount(els.expenseHousing.value),
+        expenseUtilities: amount(els.expenseUtilities.value),
+        expenseTransport: amount(els.expenseTransport.value),
+        expenseFood: amount(els.expenseFood.value),
+        expenseFun: amount(els.expenseFun.value),
+        expenseOther: amount(els.expenseOther.value),
+        savingsTarget: amount(els.savingsTarget.value),
+        notes: els.budgetNotes.value.trim(),
+        totals
+      };
+      const summary = `${details.budgetName || "Budget plan"} | Remaining balance ${currency(totals.remaining)}`;
+      ZombieJournal.addRecord("budget", summary, details, startDate);
+      renderRecentBudgets();
+      toast("Budget plan saved.");
+    });
+  </script>
+</body>
+</html>

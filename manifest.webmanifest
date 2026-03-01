@@ -1,0 +1,19 @@
+{
+  "name": "Zombie Journal",
+  "short_name": "Zombie Journal",
+  "description": "A local-only survivor journal and coping toolkit.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d120f",
+  "theme_color": "#0d120f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

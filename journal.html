@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Field Notes - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Field Notes</h1>
+          <div class="subtitle">The full journal page for recording what happened and what your future self should not forget.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Journal</span>
+          <h2>Write the Full Story</h2>
+          <p>Add a longer account of the day, the weather, and a prompt if you need one to get moving.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid3">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="zone">Safehouse zone</label>
+              <input id="zone" type="text" placeholder="Rooftop garden, bunker, bus..." />
+            </div>
+            <div class="field">
+              <label for="threat">Threat level</label>
+              <select id="threat">
+                <option value="calm">Calm</option>
+                <option value="watchful">Watchful</option>
+                <option value="dangerous">Dangerous</option>
+                <option value="overrun">Overrun</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="weather">Weather</label>
+              <select id="weather">
+                <option value="clear">Clear</option>
+                <option value="cloudy">Cloudy</option>
+                <option value="rain">Rain</option>
+                <option value="storm">Storm</option>
+                <option value="snow">Snow</option>
+                <option value="fog">Fog</option>
+                <option value="heatwave">Heatwave</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="entry">Journal entry</label>
+            <textarea id="entry" placeholder="What happened? What mattered? What do you need to remember later?"></textarea>
+          </div>
+          <div class="saveRow">
+            <button id="btnPrompt" class="btn-paper">Roll Prompt</button>
+            <button id="btnInsertPrompt" class="btn-ghost">Insert Prompt</button>
+          </div>
+          <div id="promptBox" class="promptBox" style="margin-top:12px;">Roll a prompt if the page feels empty.</div>
+          <div class="saveRow">
+            <span class="muted">Saved as a daily log record.</span>
+            <button id="btnSave" class="btn-blood">Save Daily Log</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Prompt Use</h2>
+          <p>A prompt here stays available across pages until you roll another one.</p>
+        </div>
+        <div class="panelBody">
+          <div id="recentList" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      date: document.getElementById("date"),
+      zone: document.getElementById("zone"),
+      threat: document.getElementById("threat"),
+      weather: document.getElementById("weather"),
+      entry: document.getElementById("entry"),
+      promptBox: document.getElementById("promptBox"),
+      btnPrompt: document.getElementById("btnPrompt"),
+      btnInsertPrompt: document.getElementById("btnInsertPrompt"),
+      btnSave: document.getElementById("btnSave"),
+      recentList: document.getElementById("recentList"),
+      toast: document.getElementById("toast")
+    };
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+    function syncPrompt(){
+      const state = ZombieJournal.loadState();
+      els.promptBox.textContent = state.prompt || "Roll a prompt if the page feels empty.";
+    }
+    function renderRecent(){
+      const records = ZombieJournal.findRecent(5);
+      els.recentList.innerHTML = "";
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentList.appendChild(item);
+      });
+    }
+    els.date.value = ZombieJournal.todayISO();
+    els.btnPrompt.addEventListener("click", () => {
+      const prompt = ZombieJournal.rollPrompt();
+      ZombieJournal.setPrompt(prompt);
+      els.promptBox.textContent = prompt;
+      toast("Prompt rolled.");
+    });
+    els.btnInsertPrompt.addEventListener("click", () => {
+      const prompt = ZombieJournal.loadState().prompt || "";
+      if(!prompt){
+        toast("Roll a prompt first.");
+        return;
+      }
+      const current = els.entry.value.trim();
+      els.entry.value = current ? `${current}\n\nPrompt: ${prompt}\nResponse: ` : `Prompt: ${prompt}\nResponse: `;
+      toast("Prompt inserted.");
+    });
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const prompt = ZombieJournal.loadState().prompt || "";
+      const details = {
+        zone: els.zone.value.trim(),
+        threat: els.threat.value,
+        weather: els.weather.value,
+        entry: els.entry.value.trim(),
+        prompt
+      };
+      ZombieJournal.addRecord("journal", details.entry || "No journal text entered.", details, date);
+      renderRecent();
+      toast("Daily log saved.");
+    });
+    syncPrompt();
+    renderRecent();
+  </script>
+</body>
+</html>

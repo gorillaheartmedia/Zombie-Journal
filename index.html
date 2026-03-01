@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Zombie Journal - Landing Page</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Zombie Journal</h1>
+          <div class="subtitle">Choose a survivor tool. Each tile leads to its own page instead of cramming everything into one screen.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnArchive" class="btn-paper">Saved Records</button>
+        <button id="btnExport" class="btn-ghost">Export JSON</button>
+        <button id="btnExportCsv" class="btn-ghost">Export CSV</button>
+        <button id="btnImport" class="btn-ghost">Import JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="heroCard">
+      <h2>Survivor Command Center</h2>
+      <p>Pick the tool you need right now: a quick emotional check, a crisis card, a trigger tracker, a coping plan, a skill builder, a full daily log, self-esteem repair, value clarification, routines, meal planning, a kanban to-do board, budgeting, inventory tracking, a contact list, a daily quote, an event planner, or a life wheel scan. Everything saves into the same local archive.</p>
+      <div class="stats">
+        <div class="stat">
+          <strong id="statRecords">0</strong>
+          <span>Total records saved</span>
+        </div>
+        <div class="stat">
+          <strong id="statToday">0</strong>
+          <span>Records saved today</span>
+        </div>
+        <div class="stat">
+          <strong id="statValues">0</strong>
+          <span>Unique values declared</span>
+        </div>
+      </div>
+      <div class="summaryBox" style="margin-top:16px;">Privacy note: your records stay on this device unless you choose to export and share them yourself.</div>
+    </section>
+
+    <section class="mobileLauncher">
+      <div class="mobileLauncherHead">
+        <div>
+          <h2>Mobile Launcher</h2>
+          <p>Tap an icon to open a tool fast.</p>
+        </div>
+      </div>
+      <div class="iconGrid">
+        <a class="appIcon" href="checkin.html"><span class="appIconBadge">PM</span><span class="appIconLabel">Panic Meter</span></a>
+        <a class="appIcon" href="crisis.html"><span class="appIconBadge">CC</span><span class="appIconLabel">Crisis Card</span></a>
+        <a class="appIcon" href="triggers.html"><span class="appIconBadge">TT</span><span class="appIconLabel">Trigger Tracker</span></a>
+        <a class="appIcon" href="coping.html"><span class="appIconBadge">CP</span><span class="appIconLabel">Coping Plan</span></a>
+        <a class="appIcon" href="skills.html"><span class="appIconBadge">SB</span><span class="appIconLabel">Skill Builder</span></a>
+        <a class="appIcon" href="journal.html"><span class="appIconBadge">FN</span><span class="appIconLabel">Field Notes</span></a>
+        <a class="appIcon" href="esteem.html"><span class="appIconBadge">SE</span><span class="appIconLabel">Self-Esteem</span></a>
+        <a class="appIcon" href="values.html"><span class="appIconBadge">BV</span><span class="appIconLabel">Values</span></a>
+        <a class="appIcon" href="goals.html"><span class="appIconBadge">RB</span><span class="appIconLabel">Routines</span></a>
+        <a class="appIcon" href="meals.html"><span class="appIconBadge">MP</span><span class="appIconLabel">Meals</span></a>
+        <a class="appIcon" href="todos.html"><span class="appIconBadge">TD</span><span class="appIconLabel">To-Do</span></a>
+        <a class="appIcon" href="budget.html"><span class="appIconBadge">BP</span><span class="appIconLabel">Budget</span></a>
+        <a class="appIcon" href="inventory.html"><span class="appIconBadge">IV</span><span class="appIconLabel">Inventory</span></a>
+        <a class="appIcon" href="contacts.html"><span class="appIconBadge">CL</span><span class="appIconLabel">Contacts</span></a>
+        <a class="appIcon" href="quotes.html"><span class="appIconBadge">DQ</span><span class="appIconLabel">Quotes</span></a>
+        <a class="appIcon" href="events.html"><span class="appIconBadge">EP</span><span class="appIconLabel">Events</span></a>
+        <a class="appIcon" href="wheel.html"><span class="appIconBadge">LW</span><span class="appIconLabel">Life Wheel</span></a>
+        <a class="appIcon" href="saved-entries.html"><span class="appIconBadge">AR</span><span class="appIconLabel">Archive</span></a>
+      </div>
+    </section>
+
+    <section class="landingGrid">
+      <a class="tile" href="checkin.html">
+        <span class="tileTag">Quick Check</span>
+        <h3>Panic Meter</h3>
+        <p>Fast emotional triage for when the day feels shaky and you need a quick reset.</p>
+        <div class="tileFooter">Open check-in tool</div>
+      </a>
+
+      <a class="tile" href="journal.html">
+        <span class="tileTag">Journal</span>
+        <h3>Field Notes</h3>
+        <p>Write the longer entry: what happened, what mattered, and what your future self needs to remember.</p>
+        <div class="tileFooter">Open daily log</div>
+      </a>
+
+      <a class="tile" href="coping.html">
+        <span class="tileTag">Coping</span>
+        <h3>Coping Skill Plan</h3>
+        <p>Build a step-by-step plan for what to do when you feel activated, overwhelmed, or close to shutting down.</p>
+        <div class="tileFooter">Open coping plan</div>
+      </a>
+
+      <a class="tile" href="crisis.html">
+        <span class="tileTag">Crisis</span>
+        <h3>Crisis Card</h3>
+        <p>Keep the next safe steps, support contacts, and emergency reminders on one page for the hardest moments.</p>
+        <div class="tileFooter">Open crisis card</div>
+      </a>
+
+      <a class="tile" href="triggers.html">
+        <span class="tileTag">Triggers</span>
+        <h3>Trigger Tracker</h3>
+        <p>Log what happened, what you felt, what you did, what helped, and what made the spiral worse.</p>
+        <div class="tileFooter">Open trigger tracker</div>
+      </a>
+
+      <a class="tile" href="skills.html">
+        <span class="tileTag">Skill Building</span>
+        <h3>Skill Builder</h3>
+        <p>Choose one emotional or practical skill to strengthen, define a tiny practice, and track what helps it stick.</p>
+        <div class="tileFooter">Open skill builder</div>
+      </a>
+
+      <a class="tile" href="esteem.html">
+        <span class="tileTag">Self-Esteem</span>
+        <h3>Anti-Zombification Self-Talk</h3>
+        <p>Challenge rotten beliefs and replace them with something steadier and more accurate.</p>
+        <div class="tileFooter">Open self-esteem tool</div>
+      </a>
+
+      <a class="tile" href="values.html">
+        <span class="tileTag">Values</span>
+        <h3>Bunker Values</h3>
+        <p>Clarify what still matters so decisions are driven by principles instead of panic.</p>
+        <div class="tileFooter">Open core values tool</div>
+      </a>
+
+      <a class="tile" href="goals.html">
+        <span class="tileTag">Routines</span>
+        <h3>Routine Board</h3>
+        <p>Track repeatable habits and weekly completion in a board that helps routines stick.</p>
+        <div class="tileFooter">Open routines board</div>
+      </a>
+
+      <a class="tile" href="meals.html">
+        <span class="tileTag">Meals</span>
+        <h3>Weekly Meal Planner</h3>
+        <p>Map breakfast, lunch, dinner, snacks, and prep notes for the week in one place.</p>
+        <div class="tileFooter">Open meal planner</div>
+      </a>
+
+      <a class="tile" href="todos.html">
+        <span class="tileTag">To-Do</span>
+        <h3>Kanban Board</h3>
+        <p>Drop tasks into backlog, doing, and done so your week feels more like a board and less like a pile.</p>
+        <div class="tileFooter">Open to-do board</div>
+      </a>
+
+      <a class="tile" href="budget.html">
+        <span class="tileTag">Budget</span>
+        <h3>Budget Planner</h3>
+        <p>Track income, fixed costs, flexible spending, savings, and what is left before the week or month runs you over.</p>
+        <div class="tileFooter">Open budgeting tool</div>
+      </a>
+
+      <a class="tile" href="inventory.html">
+        <span class="tileTag">Inventory</span>
+        <h3>Inventory Tracker</h3>
+        <p>Track quantities, daily use, days left, cost, and get visual warnings when supplies drop low.</p>
+        <div class="tileFooter">Open inventory tool</div>
+      </a>
+
+      <a class="tile" href="contacts.html">
+        <span class="tileTag">Contacts</span>
+        <h3>Contact List</h3>
+        <p>Keep names, phone numbers, emails, roles, notes, and emergency details in one clean list.</p>
+        <div class="tileFooter">Open contact list</div>
+      </a>
+
+      <a class="tile" href="quotes.html">
+        <span class="tileTag">Quotes</span>
+        <h3>Daily Quote</h3>
+        <p>Roll a quote by category from stoic to zombie world when you need something sharp, strange, or steady.</p>
+        <div class="tileFooter">Open quote tool</div>
+      </a>
+
+      <a class="tile" href="events.html">
+        <span class="tileTag">Events</span>
+        <h3>Event Planner</h3>
+        <p>Plan dated events, view them on a monthly calendar, and keep schedule details tied to actual days.</p>
+        <div class="tileFooter">Open event planner</div>
+      </a>
+
+      <a class="tile" href="wheel.html">
+        <span class="tileTag">Life Wheel</span>
+        <h3>Survivor Balance Wheel</h3>
+        <p>Rate key life zones and find the weakest point in your current support system.</p>
+        <div class="tileFooter">Open life wheel</div>
+      </a>
+
+      <a class="tile" href="saved-entries.html">
+        <span class="tileTag">Archive</span>
+        <h3>Saved Records</h3>
+        <p>Browse everything you have already logged across all of the survivor tools.</p>
+        <div class="tileFooter">Open archive</div>
+      </a>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <input id="importFile" type="file" accept="application/json" hidden />
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      statRecords: document.getElementById("statRecords"),
+      statToday: document.getElementById("statToday"),
+      statValues: document.getElementById("statValues"),
+      btnArchive: document.getElementById("btnArchive"),
+      btnExport: document.getElementById("btnExport"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      btnImport: document.getElementById("btnImport"),
+      importFile: document.getElementById("importFile"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function renderStats(){
+      const stats = ZombieJournal.getStats();
+      els.statRecords.textContent = String(stats.total);
+      els.statToday.textContent = String(stats.today);
+      els.statValues.textContent = String(stats.values);
+    }
+
+    els.btnArchive.addEventListener("click", () => window.location.href = "saved-entries.html");
+    els.btnExport.addEventListener("click", () => {
+      ZombieJournal.exportJSON();
+      toast("Exported JSON.");
+    });
+    els.btnExportCsv.addEventListener("click", () => {
+      ZombieJournal.exportRecordsCSV();
+      toast("Exported CSV for Google Sheets.");
+    });
+    els.btnImport.addEventListener("click", () => els.importFile.click());
+    els.importFile.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if(file){
+        ZombieJournal.importJSON(file, count => {
+          renderStats();
+          toast(`Imported ${count} records.`);
+        });
+      }
+      event.target.value = "";
+    });
+
+    renderStats();
+  </script>
+</body>
+</html>

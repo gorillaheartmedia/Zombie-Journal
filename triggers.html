@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    .triggerGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .triggerBanner{
+      margin-bottom:16px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(255,248,236,.95), rgba(235,219,191,.92));
+      border:1px solid rgba(94,76,59,.18);
+    }
+    .triggerHint{
+      margin-top:16px;
+      padding:16px;
+      border-radius:16px;
+      background:rgba(129,96,73,.08);
+      border:1px solid rgba(94,76,59,.14);
+      color:#553f31;
+    }
+    @media (max-width:900px){
+      .triggerGrid{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+  <title>Trigger Tracker - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Trigger Tracker</h1>
+          <div class="subtitle">Catch the pattern while it is still concrete: event, feelings, reaction, and what changed the outcome.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Triggers</span>
+          <h2>Map the Spiral</h2>
+          <p>Use this after a spike, argument, shutdown, or hard reaction. The goal is pattern recognition, not self-judgment.</p>
+        </div>
+        <div class="toolBody">
+          <div class="triggerBanner">
+            Write what actually happened first. Interpretations can come later.
+          </div>
+          <div class="grid3">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="triggerName">Trigger name</label>
+              <input id="triggerName" type="text" placeholder="Example: criticism, money fear, being ignored" />
+            </div>
+            <div class="field">
+              <label for="intensity">Intensity</label>
+              <select id="intensity">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="extreme">Extreme</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="event">What happened?</label>
+            <textarea id="event" placeholder="Facts only. Who, what, where, what was said or done."></textarea>
+          </div>
+          <div class="triggerGrid" style="margin-top:12px;">
+            <div class="field">
+              <label for="feelings">What did you feel?</label>
+              <textarea id="feelings" placeholder="Emotion, body sensation, urge, thoughts."></textarea>
+            </div>
+            <div class="field">
+              <label for="reaction">What did you do?</label>
+              <textarea id="reaction" placeholder="Cried, shut down, argued, left, texted, froze, numbed out, etc."></textarea>
+            </div>
+            <div class="field">
+              <label for="helped">What helped?</label>
+              <textarea id="helped" placeholder="What reduced the intensity, even a little?"></textarea>
+            </div>
+            <div class="field">
+              <label for="worse">What made it worse?</label>
+              <textarea id="worse" placeholder="What escalated the reaction?"></textarea>
+            </div>
+          </div>
+          <div class="triggerGrid" style="margin-top:12px;">
+            <div class="field">
+              <label for="need">What did you need in that moment?</label>
+              <textarea id="need" placeholder="Space, reassurance, food, sleep, boundaries, clarity, co-regulation."></textarea>
+            </div>
+            <div class="field">
+              <label for="nextTime">What would you try next time?</label>
+              <textarea id="nextTime" placeholder="One change worth testing the next time this shows up."></textarea>
+            </div>
+          </div>
+          <div class="triggerHint">
+            The useful questions are: What is the trigger really about? What pattern keeps repeating? What intervention is early enough to matter?
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saved as a trigger tracker record.</span>
+            <button id="btnSave" class="btn-blood">Save Trigger Log</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Trigger Logs</h2>
+        </div>
+        <div class="panelBody">
+          <div id="recentList" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      date: document.getElementById("date"),
+      triggerName: document.getElementById("triggerName"),
+      intensity: document.getElementById("intensity"),
+      event: document.getElementById("event"),
+      feelings: document.getElementById("feelings"),
+      reaction: document.getElementById("reaction"),
+      helped: document.getElementById("helped"),
+      worse: document.getElementById("worse"),
+      need: document.getElementById("need"),
+      nextTime: document.getElementById("nextTime"),
+      btnSave: document.getElementById("btnSave"),
+      recentList: document.getElementById("recentList"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function renderRecent(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "trigger").slice(0, 5);
+      els.recentList.innerHTML = "";
+      if(!records.length){
+        els.recentList.innerHTML = '<div class="empty">No trigger logs saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentList.appendChild(item);
+      });
+    }
+
+    els.date.value = ZombieJournal.todayISO();
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const details = {
+        triggerName: els.triggerName.value.trim(),
+        intensity: els.intensity.value,
+        event: els.event.value.trim(),
+        feelings: els.feelings.value.trim(),
+        reaction: els.reaction.value.trim(),
+        helped: els.helped.value.trim(),
+        worse: els.worse.value.trim(),
+        need: els.need.value.trim(),
+        nextTime: els.nextTime.value.trim()
+      };
+      const summary = details.triggerName || details.event || details.nextTime || "Trigger log saved.";
+      ZombieJournal.addRecord("trigger", summary, details, date);
+      renderRecent();
+      toast("Trigger log saved.");
+    });
+
+    renderRecent();
+  </script>
+</body>
+</html>

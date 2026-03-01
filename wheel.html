@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Survivor Balance Wheel - Zombie Journal</title>
+  <style>
+    .wheel{
+      display:grid;
+      gap:14px;
+    }
+    .wheelRow{
+      display:grid;
+      gap:10px;
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,251,243,.78);
+      border:1px solid rgba(94,76,59,.16);
+    }
+    .wheelRowHead{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+    .wheelArea{
+      font-family:"Special Elite", serif;
+      color:#52382b;
+      font-size:1.05rem;
+    }
+    .wheelSlider{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:12px;
+      align-items:center;
+    }
+    .wheelValue{
+      min-width:58px;
+      text-align:center;
+      padding:10px 12px;
+      border-radius:999px;
+      background:rgba(129,96,73,.12);
+      color:#4d3427;
+      font-weight:700;
+    }
+    .wheelRow textarea{
+      min-height:88px;
+    }
+    @media (max-width:700px){
+      .wheelSlider{
+        grid-template-columns:1fr;
+      }
+      .wheelValue{
+        justify-self:start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Survivor Balance Wheel</h1>
+          <div class="subtitle">A separate page for rating the main areas of your life and spotting the weakest zone.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Life Wheel</span>
+          <h2>Rate the Support System</h2>
+          <p>Set each area from 1 to 10, add notes for what is happening there, then save the snapshot so you can track patterns over time.</p>
+        </div>
+        <div class="toolBody">
+          <div id="wheelFields" class="wheel"></div>
+          <div id="wheelSummary" class="summaryBox" style="margin-top:16px;">Set your ratings to see the average and weakest zone.</div>
+          <div class="saveRow">
+            <span class="muted">Saved as a life wheel record.</span>
+            <button id="btnSave" class="btn-blood">Save Life Wheel</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>How To Read It</h2>
+        </div>
+        <div class="panelBody">
+          <div class="summaryBox">The lowest score is usually the first area asking for attention. Fixing the weakest zone often improves the whole wheel.</div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      wheelFields: document.getElementById("wheelFields"),
+      wheelSummary: document.getElementById("wheelSummary"),
+      btnSave: document.getElementById("btnSave"),
+      toast: document.getElementById("toast")
+    };
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+    function scores(){
+      return [...els.wheelFields.querySelectorAll(".wheelRow")].map(row => ({
+        area: row.querySelector("input[type='range']").dataset.area,
+        value: Number(row.querySelector("input[type='range']").value),
+        notes: row.querySelector("textarea").value.trim()
+      }));
+    }
+    function renderSummary(){
+      const allScores = scores();
+      const avg = allScores.reduce((sum, item) => sum + item.value, 0) / allScores.length;
+      const weakest = [...allScores].sort((a, b) => a.value - b.value)[0];
+      els.wheelSummary.textContent = `Average balance: ${avg.toFixed(1)}/10. Weakest zone: ${weakest.area} at ${weakest.value}/10.`;
+    }
+    ZombieJournal.WHEEL_AREAS.forEach(area => {
+      const row = document.createElement("div");
+      row.className = "wheelRow";
+      row.innerHTML = `
+        <div class="wheelRowHead">
+          <span class="wheelArea">${area}</span>
+          <span class="wheelValue">5/10</span>
+        </div>
+        <div class="wheelSlider">
+          <input type="range" min="1" max="10" value="5" data-area="${area}">
+          <span class="muted">1 = neglected, 10 = strong</span>
+        </div>
+        <div class="field">
+          <label for="notes-${area}">${area} notes</label>
+          <textarea id="notes-${area}" placeholder="What is affecting ${area.toLowerCase()} right now?"></textarea>
+        </div>
+      `;
+      const range = row.querySelector("input");
+      const value = row.querySelector(".wheelValue");
+      range.addEventListener("input", () => {
+        value.textContent = `${range.value}/10`;
+        renderSummary();
+      });
+      els.wheelFields.appendChild(row);
+    });
+    renderSummary();
+    els.btnSave.addEventListener("click", () => {
+      const allScores = scores();
+      const weakest = [...allScores].sort((a, b) => a.value - b.value)[0];
+      ZombieJournal.addRecord("wheel", `Weakest zone: ${weakest.area} (${weakest.value}/10).`, { scores: allScores }, ZombieJournal.todayISO());
+      toast("Life wheel saved.");
+    });
+  </script>
+</body>
+</html>

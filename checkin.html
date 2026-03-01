@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Panic Meter - Zombie Journal</title>
+  <style>
+    .inventoryList{
+      display:grid;
+      gap:12px;
+      margin-top:14px;
+    }
+    .inventoryIntro{
+      margin-top:8px;
+      padding:14px 16px;
+      border-radius:16px;
+      background:linear-gradient(180deg, rgba(255,247,232,.92), rgba(242,229,205,.9));
+      border:1px solid rgba(94,76,59,.18);
+    }
+    .inventoryIntro strong{
+      display:block;
+      margin-bottom:4px;
+      color:#3f2a20;
+    }
+    .inventoryRow{
+      display:grid;
+      gap:14px;
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,251,243,.78);
+      border:1px solid rgba(94,76,59,.2);
+      box-shadow:0 10px 24px rgba(51,34,22,.06);
+    }
+    .inventoryRowHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .inventoryIndex{
+      font-family:"Special Elite", serif;
+      font-size:.88rem;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#7f5b49;
+    }
+    .inventoryPrompts{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .inventoryPrompt{
+      padding:12px;
+      border-radius:14px;
+      background:rgba(129,96,73,.08);
+      border:1px solid rgba(94,76,59,.14);
+    }
+    .inventoryPrompt label{
+      display:block;
+      margin-bottom:6px;
+    }
+    .inventoryHint{
+      margin-top:4px;
+      font-size:.88rem;
+      color:#6a5442;
+    }
+    @media (max-width:900px){
+      .inventoryPrompts{grid-template-columns:1fr;}
+      .inventoryRowHead{align-items:flex-start; flex-direction:column;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Panic Meter</h1>
+          <div class="subtitle">A fast emotional check-in page for days that feel one bite away from chaos.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Quick Check-In</span>
+          <h2>Stabilize First</h2>
+          <p>Use this page when you need to name the moment clearly, sort what matters, and figure out the smallest next move.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid3">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="mood">Current mood</label>
+              <select id="mood">
+                <option value="steady">Steady</option>
+                <option value="frayed">Frayed</option>
+                <option value="alert">Alert</option>
+                <option value="overrun">Overrun</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="need">Most urgent need</label>
+              <select id="need">
+                <option value="rest">Rest</option>
+                <option value="safety">Safety</option>
+                <option value="connection">Connection</option>
+                <option value="clarity">Clarity</option>
+                <option value="food">Food</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="win">Small win</label>
+              <input id="win" type="text" placeholder="What did you survive well today?" />
+            </div>
+            <div class="field">
+              <label for="next">Next tiny action</label>
+              <input id="next" type="text" placeholder="What helps in the next 30 minutes?" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;">
+            <label>Spot inventory</label>
+            <div class="inventoryIntro">
+              <strong>Examine one item at a time.</strong>
+              Name what is crowding your mind, then ask: Is this important to deal with now? What control do I actually have over it?
+            </div>
+            <div id="inventoryList" class="inventoryList"></div>
+          </div>
+          <div class="saveRow">
+            <button id="btnAddItem" class="btn-paper" type="button">Add Inventory Item</button>
+            <span class="muted">Saved as a quick check-in record.</span>
+            <button id="btnSave" class="btn-blood">Save Check-In</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Records</h2>
+        </div>
+        <div class="panelBody">
+          <div id="recentList" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      date: document.getElementById("date"),
+      mood: document.getElementById("mood"),
+      need: document.getElementById("need"),
+      win: document.getElementById("win"),
+      next: document.getElementById("next"),
+      inventoryList: document.getElementById("inventoryList"),
+      btnAddItem: document.getElementById("btnAddItem"),
+      btnSave: document.getElementById("btnSave"),
+      recentList: document.getElementById("recentList"),
+      toast: document.getElementById("toast")
+    };
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+    function syncInventoryLabels(){
+      [...els.inventoryList.querySelectorAll(".inventoryRow")].forEach((row, index) => {
+        const label = row.querySelector(".inventoryIndex");
+        if(label){
+          label.textContent = `Item ${index + 1}`;
+        }
+      });
+    }
+    function addInventoryRow(item){
+      const row = document.createElement("div");
+      row.className = "inventoryRow";
+      row.innerHTML = `
+        <div class="inventoryRowHead">
+          <div class="inventoryIndex">Item review</div>
+          <button class="btn-blood btn-small" type="button">Remove</button>
+        </div>
+        <div class="field">
+          <label>What item are you examining?</label>
+          <input data-field="item" type="text" placeholder="Example: unpaid bill, fight with a friend, work deadline" value="${item && item.item ? item.item : ""}" />
+        </div>
+        <div class="inventoryPrompts">
+          <div class="inventoryPrompt">
+            <label>Is this important to deal with now?</label>
+            <select data-field="importantNow">
+              <option value="yes" ${(item && item.importantNow === "yes") ? "selected" : ""}>Yes, now</option>
+              <option value="maybe" ${(item && item.importantNow === "maybe") ? "selected" : ""}>Maybe, soon</option>
+              <option value="no" ${(item && item.importantNow === "no") ? "selected" : ""}>No, not now</option>
+            </select>
+            <div class="inventoryHint">Use this to separate real urgency from panic momentum.</div>
+          </div>
+          <div class="inventoryPrompt">
+            <label>What control do you have over this item?</label>
+            <select data-field="control">
+              <option value="high" ${(item && item.control === "high") ? "selected" : ""}>A lot of control</option>
+              <option value="some" ${(item && item.control === "some") ? "selected" : ""}>Some control</option>
+              <option value="none" ${(item && item.control === "none") ? "selected" : ""}>No real control</option>
+            </select>
+            <div class="inventoryHint">Choose based on what you can influence today, not what you wish you could fix.</div>
+          </div>
+        </div>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        row.remove();
+        syncInventoryLabels();
+      });
+      els.inventoryList.appendChild(row);
+      syncInventoryLabels();
+    }
+    function collectInventory(){
+      return [...els.inventoryList.querySelectorAll(".inventoryRow")].map(row => ({
+        item: row.querySelector('[data-field="item"]').value.trim(),
+        importantNow: row.querySelector('[data-field="importantNow"]').value,
+        control: row.querySelector('[data-field="control"]').value
+      })).filter(item => item.item);
+    }
+    function renderRecent(){
+      const records = ZombieJournal.findRecent(5);
+      els.recentList.innerHTML = "";
+      if(!records.length){
+        els.recentList.innerHTML = '<div class="empty">No records saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${ZombieJournal.formatType(record.type)} • ${record.date}</div>`;
+        els.recentList.appendChild(item);
+      });
+    }
+    els.date.value = ZombieJournal.todayISO();
+    addInventoryRow();
+    addInventoryRow();
+    els.btnAddItem.addEventListener("click", () => addInventoryRow());
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const spotInventory = collectInventory();
+      const details = {
+        mood: els.mood.value,
+        urgentNeed: els.need.value,
+        smallWin: els.win.value.trim(),
+        nextAction: els.next.value.trim(),
+        spotInventory
+      };
+      const summary = `${details.mood} mood. Needs ${details.urgentNeed}. ${spotInventory.length} inventory item${spotInventory.length === 1 ? "" : "s"} sorted.`;
+      ZombieJournal.addRecord("checkin", summary, details, date);
+      renderRecent();
+      toast("Check-in saved.");
+    });
+    renderRecent();
+  </script>
+</body>
+</html>

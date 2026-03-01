@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Kanban Board - Zombie Journal</title>
+  <style>
+    .kanbanGrid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:16px;
+    }
+    .kanbanCol{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,251,243,.72);
+      border:1px solid rgba(94,76,59,.18);
+      min-height:360px;
+      transition:border-color .15s ease, background .15s ease;
+    }
+    .kanbanCol.is-drop-target{
+      border-color:#6b8a49;
+      background:rgba(223,236,202,.9);
+    }
+    .kanbanCol h3{
+      margin:0 0 12px;
+      color:#2f2218;
+    }
+    .taskList{
+      display:grid;
+      gap:10px;
+    }
+    .taskCard{
+      padding:14px;
+      border-radius:16px;
+      background:#f8f1e3;
+      border:1px solid rgba(79,56,40,.14);
+      color:#32251b;
+      box-shadow:none;
+      cursor:grab;
+    }
+    .taskCard.is-dragging{
+      opacity:.45;
+      cursor:grabbing;
+    }
+    .taskMeta{
+      color:#6e5946;
+      font-size:.9rem;
+      line-height:1.5;
+    }
+    .taskActions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    @media (max-width:980px){
+      .kanbanGrid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Kanban Board</h1>
+          <div class="subtitle">A visual to-do board for backlog, in-progress work, and completed tasks.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="sectionStack">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">To-Do</span>
+          <h2>Add Or Update A Task</h2>
+          <p>Create a task card, choose its lane, and then move it across the board as work changes.</p>
+        </div>
+        <div class="toolBody">
+          <input id="editingTodoId" type="hidden" />
+          <div class="grid3">
+            <div class="field">
+              <label for="todoTitle">Task</label>
+              <input id="todoTitle" type="text" placeholder="Example: Finish client mockup" />
+            </div>
+            <div class="field">
+              <label for="todoPriority">Priority</label>
+              <select id="todoPriority">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="todoLane">Lane</label>
+              <select id="todoLane">
+                <option value="backlog">Backlog</option>
+                <option value="doing">Doing</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="todoDueDate">Due date</label>
+              <input id="todoDueDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="todoDescription">Description</label>
+              <textarea id="todoDescription" placeholder="Notes, context, next step, blockers..."></textarea>
+            </div>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saving updates the live board and stores a snapshot in the archive.</span>
+            <div class="goalActions">
+              <button id="btnReset" class="btn-paper btn-small" type="button">New Task</button>
+              <button id="btnSave" class="btn-blood btn-small" type="button">Save Task</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <section class="pageLayout">
+        <article class="toolCard">
+          <div class="toolHead">
+            <span class="toolTag">Board</span>
+            <h2>Task Lanes</h2>
+          <p>Drag cards across lanes, or use the move buttons if you want a fallback.</p>
+          </div>
+          <div class="toolBody">
+            <div class="kanbanGrid">
+              <section class="kanbanCol" data-lane="backlog">
+                <h3>Backlog</h3>
+                <div id="backlogList" class="taskList"></div>
+              </section>
+              <section class="kanbanCol" data-lane="doing">
+                <h3>Doing</h3>
+                <div id="doingList" class="taskList"></div>
+              </section>
+              <section class="kanbanCol" data-lane="done">
+                <h3>Done</h3>
+                <div id="doneList" class="taskList"></div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel">
+          <div class="panelHead">
+            <h2>Recent Board Snapshots</h2>
+            <p>Each save or lane move can leave a record trail in the archive.</p>
+          </div>
+          <div class="panelBody">
+            <div id="recentTodos" class="recentList"></div>
+          </div>
+        </aside>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const LANE_LABELS = {
+      backlog: "Backlog",
+      doing: "Doing",
+      done: "Done"
+    };
+
+    let draggedTodoId = "";
+
+    const els = {
+      editingTodoId: document.getElementById("editingTodoId"),
+      todoTitle: document.getElementById("todoTitle"),
+      todoPriority: document.getElementById("todoPriority"),
+      todoLane: document.getElementById("todoLane"),
+      todoDueDate: document.getElementById("todoDueDate"),
+      todoDescription: document.getElementById("todoDescription"),
+      btnReset: document.getElementById("btnReset"),
+      btnSave: document.getElementById("btnSave"),
+      backlogList: document.getElementById("backlogList"),
+      doingList: document.getElementById("doingList"),
+      doneList: document.getElementById("doneList"),
+      kanbanCols: [...document.querySelectorAll(".kanbanCol")],
+      recentTodos: document.getElementById("recentTodos"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function resetForm(){
+      els.editingTodoId.value = "";
+      els.todoTitle.value = "";
+      els.todoPriority.value = "medium";
+      els.todoLane.value = "backlog";
+      els.todoDueDate.value = "";
+      els.todoDescription.value = "";
+      els.btnSave.textContent = "Save Task";
+    }
+
+    function loadTodo(todo){
+      els.editingTodoId.value = todo.id;
+      els.todoTitle.value = todo.title || "";
+      els.todoPriority.value = todo.priority || "medium";
+      els.todoLane.value = todo.lane || "backlog";
+      els.todoDueDate.value = todo.dueDate || "";
+      els.todoDescription.value = todo.description || "";
+      els.btnSave.textContent = "Update Task";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function snapshot(todo, action){
+      const summary = `${todo.title} is in ${LANE_LABELS[todo.lane]}.`;
+      ZombieJournal.addRecord("todo", summary, {
+        task: todo.title,
+        lane: todo.lane,
+        priority: todo.priority,
+        dueDate: todo.dueDate,
+        description: todo.description,
+        action
+      }, ZombieJournal.todayISO());
+    }
+
+    function moveTodoToLane(todoId, lane, action){
+      const updated = ZombieJournal.moveTodo(todoId, lane);
+      if(updated){
+        snapshot(updated, action);
+        renderBoard();
+        renderRecent();
+      }
+    }
+
+    function renderRecent(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "todo").slice(0, 6);
+      els.recentTodos.innerHTML = "";
+      if(!records.length){
+        els.recentTodos.innerHTML = '<div class="empty">No board snapshots saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.details.task || record.title}</strong><div>${record.summary}</div>`;
+        els.recentTodos.appendChild(item);
+      });
+    }
+
+    function makeTaskCard(todo){
+      const card = document.createElement("article");
+      card.className = "taskCard";
+      card.draggable = true;
+      card.dataset.todoId = todo.id;
+      card.innerHTML = `
+        <strong>${todo.title}</strong>
+        <div class="taskMeta">Priority: ${todo.priority} | Due: ${todo.dueDate || "none"}</div>
+        <div class="taskMeta" style="margin-top:6px;">${todo.description || "No description."}</div>
+      `;
+
+      card.addEventListener("dragstart", event => {
+        draggedTodoId = todo.id;
+        card.classList.add("is-dragging");
+        if(event.dataTransfer){
+          event.dataTransfer.setData("text/plain", todo.id);
+          event.dataTransfer.effectAllowed = "move";
+        }
+      });
+
+      card.addEventListener("dragend", () => {
+        draggedTodoId = "";
+        card.classList.remove("is-dragging");
+        els.kanbanCols.forEach(col => col.classList.remove("is-drop-target"));
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "taskActions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-paper btn-small";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => loadTodo(todo));
+
+      const moveBtns = [];
+      if(todo.lane !== "backlog"){
+        const backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "btn-ghost btn-small";
+        backBtn.textContent = "Move Backlog";
+        backBtn.addEventListener("click", () => moveTodoToLane(todo.id, "backlog", "move"));
+        moveBtns.push(backBtn);
+      }
+      if(todo.lane !== "doing"){
+        const doingBtn = document.createElement("button");
+        doingBtn.type = "button";
+        doingBtn.className = "btn-ghost btn-small";
+        doingBtn.textContent = "Move Doing";
+        doingBtn.addEventListener("click", () => moveTodoToLane(todo.id, "doing", "move"));
+        moveBtns.push(doingBtn);
+      }
+      if(todo.lane !== "done"){
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "btn-ghost btn-small";
+        doneBtn.textContent = "Move Done";
+        doneBtn.addEventListener("click", () => moveTodoToLane(todo.id, "done", "move"));
+        moveBtns.push(doneBtn);
+      }
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn-blood btn-small";
+      deleteBtn.textContent = "Delete";
+      deleteBtn.addEventListener("click", () => {
+        ZombieJournal.deleteTodo(todo.id);
+        if(els.editingTodoId.value === todo.id) resetForm();
+        renderBoard();
+        toast("Task deleted.");
+      });
+
+      actions.appendChild(editBtn);
+      moveBtns.forEach(btn => actions.appendChild(btn));
+      actions.appendChild(deleteBtn);
+      card.appendChild(actions);
+      return card;
+    }
+
+    function renderBoard(){
+      const todos = ZombieJournal.getTodos();
+      els.backlogList.innerHTML = "";
+      els.doingList.innerHTML = "";
+      els.doneList.innerHTML = "";
+
+      const lanes = {
+        backlog: els.backlogList,
+        doing: els.doingList,
+        done: els.doneList
+      };
+
+      Object.values(lanes).forEach(list => {
+        list.innerHTML = '<div class="empty">No tasks here.</div>';
+      });
+
+      const grouped = {
+        backlog: todos.filter(todo => todo.lane === "backlog"),
+        doing: todos.filter(todo => todo.lane === "doing"),
+        done: todos.filter(todo => todo.lane === "done")
+      };
+
+      Object.keys(grouped).forEach(lane => {
+        const list = lanes[lane];
+        if(grouped[lane].length){
+          list.innerHTML = "";
+          grouped[lane].forEach(todo => list.appendChild(makeTaskCard(todo)));
+        }
+      });
+    }
+
+    function bindDropZones(){
+      els.kanbanCols.forEach(col => {
+        col.addEventListener("dragover", event => {
+          event.preventDefault();
+          col.classList.add("is-drop-target");
+          if(event.dataTransfer) event.dataTransfer.dropEffect = "move";
+        });
+        col.addEventListener("dragleave", event => {
+          if(!col.contains(event.relatedTarget)) col.classList.remove("is-drop-target");
+        });
+        col.addEventListener("drop", event => {
+          event.preventDefault();
+          col.classList.remove("is-drop-target");
+          const lane = col.dataset.lane;
+          const todoId = draggedTodoId || (event.dataTransfer ? event.dataTransfer.getData("text/plain") : "");
+          if(todoId && lane){
+            moveTodoToLane(todoId, lane, "drag");
+          }
+        });
+      });
+    }
+
+    els.btnReset.addEventListener("click", resetForm);
+    els.btnSave.addEventListener("click", () => {
+      const existingId = els.editingTodoId.value;
+      const existing = existingId ? ZombieJournal.getTodos().find(todo => todo.id === existingId) : null;
+      const saved = ZombieJournal.saveTodo({
+        id: existingId || "",
+        createdAt: existing ? existing.createdAt : undefined,
+        title: els.todoTitle.value.trim(),
+        priority: els.todoPriority.value,
+        lane: els.todoLane.value,
+        dueDate: els.todoDueDate.value,
+        description: els.todoDescription.value.trim()
+      });
+      snapshot(saved, existingId ? "update" : "create");
+      renderBoard();
+      renderRecent();
+      loadTodo(saved);
+      toast(existingId ? "Task updated." : "Task created.");
+    });
+
+    resetForm();
+    bindDropZones();
+    renderBoard();
+    renderRecent();
+  </script>
+</body>
+</html>

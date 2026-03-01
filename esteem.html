@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Anti-Zombification Self-Talk - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Anti-Zombification Self-Talk</h1>
+          <div class="subtitle">A dedicated page for challenging bad self-story loops before they get too loud.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Self-Esteem</span>
+          <h2>Challenge the Rotten Belief</h2>
+          <p>Name the harsh thought, show the evidence against it, and use random guided prompts when you want more structure.</p>
+        </div>
+        <div class="toolBody">
+          <div class="field">
+            <label>Random self-esteem prompt</label>
+            <div id="promptBox" class="promptBox">Roll a prompt to get a guided reflection question.</div>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Use one prompt at a time or keep rolling until one hits.</span>
+            <div class="goalActions">
+              <button id="btnPrompt" class="btn-paper btn-small" type="button">Roll Prompt</button>
+              <button id="btnInsertPrompt" class="btn-ghost btn-small" type="button">Use Prompt</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="promptResponse">Prompt response</label>
+            <textarea id="promptResponse" placeholder="Write your answer to the current random prompt here."></textarea>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="belief">Rotten belief to challenge</label>
+              <input id="belief" type="text" placeholder="Example: I'm falling behind everyone else." />
+            </div>
+          </div>
+          <div class="grid3" style="margin-top:12px;">
+            <div class="field">
+              <label for="strength">Proof of strength</label>
+              <textarea id="strength" placeholder="Something real you handled, built, or endured."></textarea>
+            </div>
+            <div class="field">
+              <label for="respect">What you respect about yourself</label>
+              <textarea id="respect" placeholder="Character, effort, honesty, resilience."></textarea>
+            </div>
+            <div class="field">
+              <label for="reframe">New survivor reframe</label>
+              <textarea id="reframe" placeholder="Write the steadier version."></textarea>
+            </div>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saved as a self-esteem record.</span>
+            <button id="btnSave" class="btn-blood">Save Self-Esteem Log</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Prompt Ideas</h2>
+        </div>
+        <div class="panelBody">
+          <div class="summaryBox">Random prompts help when your brain goes blank. They give you a smaller doorway into the same self-esteem work instead of making you invent the whole reflection from scratch.</div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const ESTEEM_PROMPTS = [
+      "Something good that happened to me today was...",
+      "Something positive said about me was...",
+      "A compliment that I would give myself today is...",
+      "Positive feelings that I experienced today were...",
+      "I made someone else feel good when...",
+      "I had negative thoughts about myself when...",
+      "A different thought that I can have next time is...",
+      "Something I can do to make tomorrow a better day is...",
+      "A moment where I handled something better than the old version of me would have is...",
+      "One strength I used today without fully noticing was...",
+      "A fear that tried to shrink me today was..., but the truth is...",
+      "Something kind I did for myself today was...",
+      "One part of my personality that deserves more credit is...",
+      "A hard thing I survived that proves I am stronger than I think is...",
+      "A boundary I kept, or wish I had kept, was...",
+      "One reason I deserve patience from myself today is...",
+      "What I would say to a friend who had my exact thoughts today is...",
+      "A quality I bring into a room that matters is...",
+      "Something I am learning about myself lately is...",
+      "The version of me I am becoming would be proud that I..."
+    ];
+
+    const els = {
+      date: document.getElementById("date"),
+      promptBox: document.getElementById("promptBox"),
+      btnPrompt: document.getElementById("btnPrompt"),
+      btnInsertPrompt: document.getElementById("btnInsertPrompt"),
+      promptResponse: document.getElementById("promptResponse"),
+      belief: document.getElementById("belief"),
+      strength: document.getElementById("strength"),
+      respect: document.getElementById("respect"),
+      reframe: document.getElementById("reframe"),
+      btnSave: document.getElementById("btnSave"),
+      toast: document.getElementById("toast")
+    };
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function rollPrompt(){
+      const prompt = ESTEEM_PROMPTS[Math.floor(Math.random() * ESTEEM_PROMPTS.length)];
+      els.promptBox.textContent = prompt;
+      return prompt;
+    }
+
+    els.date.value = ZombieJournal.todayISO();
+    els.btnPrompt.addEventListener("click", () => {
+      rollPrompt();
+      toast("Prompt rolled.");
+    });
+    els.btnInsertPrompt.addEventListener("click", () => {
+      const prompt = els.promptBox.textContent.trim();
+      if(!prompt || prompt === "Roll a prompt to get a guided reflection question."){
+        toast("Roll a prompt first.");
+        return;
+      }
+      const current = els.promptResponse.value.trim();
+      els.promptResponse.value = current ? `${current}\n\n${prompt}\n` : `${prompt}\n`;
+      toast("Prompt inserted.");
+    });
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const details = {
+        prompt: els.promptBox.textContent.trim() === "Roll a prompt to get a guided reflection question." ? "" : els.promptBox.textContent.trim(),
+        promptResponse: els.promptResponse.value.trim(),
+        belief: els.belief.value.trim(),
+        strength: els.strength.value.trim(),
+        respect: els.respect.value.trim(),
+        reframe: els.reframe.value.trim()
+      };
+      const summary = details.promptResponse || details.reframe || details.belief || "Self-esteem reflection saved.";
+      ZombieJournal.addRecord("esteem", summary, details, date);
+      toast("Self-esteem log saved.");
+    });
+  </script>
+</body>
+</html>

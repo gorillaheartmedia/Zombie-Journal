@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Weekly Meal Planner - Zombie Journal</title>
+  <style>
+    .mealGrid{
+      display:grid;
+      gap:14px;
+    }
+    .mealDay{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,251,243,.72);
+      border:1px solid rgba(94,76,59,.18);
+    }
+    .mealDay h3{
+      margin:0 0 12px;
+      font-size:1.15rem;
+      color:#2f2218;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Weekly Meal Planner</h1>
+          <div class="subtitle">Plan the week so future-you is not scavenging the fridge like it is the end of civilization.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Meals</span>
+          <h2>Plan The Week</h2>
+          <p>Map breakfast, lunch, dinner, snacks, and prep notes for each day, then save the whole week as one planner record.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid2">
+            <div class="field">
+              <label for="planName">Planner name</label>
+              <input id="planName" type="text" placeholder="Example: Week of easy dinners" />
+            </div>
+            <div class="field">
+              <label for="weekOf">Week starting</label>
+              <input id="weekOf" type="date" />
+            </div>
+          </div>
+
+          <div id="mealGrid" class="mealGrid" style="margin-top:16px;"></div>
+
+          <div class="grid2" style="margin-top:16px;">
+            <div class="field">
+              <label for="groceryList">Grocery list</label>
+              <textarea id="groceryList" placeholder="List what you need to buy for the week."></textarea>
+            </div>
+            <div class="field">
+              <label for="kitchenNotes">Prep notes</label>
+              <textarea id="kitchenNotes" placeholder="Batch cook, thaw something, chop vegetables, leftovers plan..."></textarea>
+            </div>
+          </div>
+
+          <div class="saveRow">
+            <span class="muted">Saves the full week as one meal planner record.</span>
+            <button id="btnSave" class="btn-blood" type="button">Save Meal Plan</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Meal Plans</h2>
+          <p>Reuse past weekly plans instead of rebuilding every week from scratch.</p>
+        </div>
+        <div class="panelBody">
+          <div id="recentPlans" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+    const els = {
+      planName: document.getElementById("planName"),
+      weekOf: document.getElementById("weekOf"),
+      mealGrid: document.getElementById("mealGrid"),
+      groceryList: document.getElementById("groceryList"),
+      kitchenNotes: document.getElementById("kitchenNotes"),
+      btnSave: document.getElementById("btnSave"),
+      recentPlans: document.getElementById("recentPlans"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function buildMealGrid(){
+      els.mealGrid.innerHTML = "";
+      DAY_NAMES.forEach(day => {
+        const section = document.createElement("section");
+        section.className = "mealDay";
+        section.innerHTML = `
+          <h3>${day}</h3>
+          <div class="grid2">
+            <div class="field">
+              <label for="${day}-breakfast">Breakfast</label>
+              <input id="${day}-breakfast" data-day="${day}" data-slot="breakfast" type="text" placeholder="Breakfast idea" />
+            </div>
+            <div class="field">
+              <label for="${day}-lunch">Lunch</label>
+              <input id="${day}-lunch" data-day="${day}" data-slot="lunch" type="text" placeholder="Lunch idea" />
+            </div>
+            <div class="field">
+              <label for="${day}-dinner">Dinner</label>
+              <input id="${day}-dinner" data-day="${day}" data-slot="dinner" type="text" placeholder="Dinner idea" />
+            </div>
+            <div class="field">
+              <label for="${day}-snack">Snack</label>
+              <input id="${day}-snack" data-day="${day}" data-slot="snack" type="text" placeholder="Snack or dessert" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="${day}-notes">Notes</label>
+            <textarea id="${day}-notes" data-day="${day}" data-slot="notes" placeholder="Prep note, leftovers, eating out, guests..."></textarea>
+          </div>
+        `;
+        els.mealGrid.appendChild(section);
+      });
+    }
+
+    function collectMeals(){
+      return DAY_NAMES.map(day => ({
+        day,
+        breakfast: document.getElementById(`${day}-breakfast`).value.trim(),
+        lunch: document.getElementById(`${day}-lunch`).value.trim(),
+        dinner: document.getElementById(`${day}-dinner`).value.trim(),
+        snack: document.getElementById(`${day}-snack`).value.trim(),
+        notes: document.getElementById(`${day}-notes`).value.trim()
+      }));
+    }
+
+    function summaryFromMeals(meals){
+      const plannedDays = meals.filter(day => day.breakfast || day.lunch || day.dinner || day.snack).length;
+      return `${plannedDays}/7 days have meals planned.`;
+    }
+
+    function renderRecentPlans(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "meal").slice(0, 6);
+      els.recentPlans.innerHTML = "";
+      if(!records.length){
+        els.recentPlans.innerHTML = '<div class="empty">No meal plans saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentPlans.appendChild(item);
+      });
+    }
+
+    els.weekOf.value = ZombieJournal.todayISO();
+    buildMealGrid();
+    renderRecentPlans();
+
+    els.btnSave.addEventListener("click", () => {
+      const meals = collectMeals();
+      const weekOf = els.weekOf.value || ZombieJournal.todayISO();
+      const details = {
+        plannerName: els.planName.value.trim(),
+        weekOf,
+        meals,
+        groceryList: els.groceryList.value.trim(),
+        kitchenNotes: els.kitchenNotes.value.trim()
+      };
+      const summary = `${details.plannerName || "Weekly meal plan"} | ${summaryFromMeals(meals)}`;
+      ZombieJournal.addRecord("meal", summary, details, weekOf);
+      renderRecentPlans();
+      toast("Meal plan saved.");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Coping Skill Plan - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Coping Skill Plan</h1>
+          <div class="subtitle">Build a plan you can follow when your brain gets loud and your options start shrinking.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Coping</span>
+          <h2>What Helps When You Spike</h2>
+          <p>Make the plan while you are steady enough to think. Keep it simple enough that the overwhelmed version of you can still use it.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid2">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="planName">Plan name</label>
+              <input id="planName" type="text" placeholder="Example: Panic at work, late-night spiral, conflict recovery" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="triggers">Trigger or situation</label>
+              <textarea id="triggers" placeholder="What usually sets this off?"></textarea>
+            </div>
+            <div class="field">
+              <label for="warningSigns">Early warning signs</label>
+              <textarea id="warningSigns" placeholder="What tells you the spiral is starting?"></textarea>
+            </div>
+          </div>
+          <div class="grid3" style="margin-top:12px;">
+            <div class="field">
+              <label for="firstSkill">First coping skill</label>
+              <textarea id="firstSkill" placeholder="The first thing to try when you catch it early."></textarea>
+            </div>
+            <div class="field">
+              <label for="backupSkill">Backup coping skill</label>
+              <textarea id="backupSkill" placeholder="What helps if the first skill is not enough?"></textarea>
+            </div>
+            <div class="field">
+              <label for="bodyReset">Body reset</label>
+              <textarea id="bodyReset" placeholder="Breathing, movement, hydration, food, shower, grounding."></textarea>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="support">Who or what can support you?</label>
+              <textarea id="support" placeholder="Person, place, phone number, script, playlist, object."></textarea>
+            </div>
+            <div class="field">
+              <label for="fallback">Safe fallback if nothing is working</label>
+              <textarea id="fallback" placeholder="Simplest safe next move."></textarea>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="reminder">Reminder to your activated self</label>
+            <textarea id="reminder" placeholder="A short message worth reading in the moment."></textarea>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saved as a coping plan record.</span>
+            <button id="btnSave" class="btn-blood">Save Coping Plan</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Plans</h2>
+        </div>
+        <div class="panelBody">
+          <div id="recentList" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      date: document.getElementById("date"),
+      planName: document.getElementById("planName"),
+      triggers: document.getElementById("triggers"),
+      warningSigns: document.getElementById("warningSigns"),
+      firstSkill: document.getElementById("firstSkill"),
+      backupSkill: document.getElementById("backupSkill"),
+      bodyReset: document.getElementById("bodyReset"),
+      support: document.getElementById("support"),
+      fallback: document.getElementById("fallback"),
+      reminder: document.getElementById("reminder"),
+      btnSave: document.getElementById("btnSave"),
+      recentList: document.getElementById("recentList"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function renderRecent(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "coping").slice(0, 5);
+      els.recentList.innerHTML = "";
+      if(!records.length){
+        els.recentList.innerHTML = '<div class="empty">No coping plans saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentList.appendChild(item);
+      });
+    }
+
+    els.date.value = ZombieJournal.todayISO();
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const details = {
+        planName: els.planName.value.trim(),
+        triggers: els.triggers.value.trim(),
+        warningSigns: els.warningSigns.value.trim(),
+        firstSkill: els.firstSkill.value.trim(),
+        backupSkill: els.backupSkill.value.trim(),
+        bodyReset: els.bodyReset.value.trim(),
+        support: els.support.value.trim(),
+        fallback: els.fallback.value.trim(),
+        reminder: els.reminder.value.trim()
+      };
+      const summary = details.planName || details.firstSkill || details.triggers || "Coping plan saved.";
+      ZombieJournal.addRecord("coping", summary, details, date);
+      renderRecent();
+      toast("Coping plan saved.");
+    });
+
+    renderRecent();
+  </script>
+</body>
+</html>

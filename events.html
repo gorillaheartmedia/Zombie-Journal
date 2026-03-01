@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Event Planner - Zombie Journal</title>
+  <style>
+    .calendarHead{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .calendarGrid{
+      display:grid;
+      grid-template-columns:repeat(7, minmax(0, 1fr));
+      gap:8px;
+    }
+    .calendarDow{
+      padding:8px;
+      text-align:center;
+      color:#6c5643;
+      font-size:.85rem;
+      font-weight:700;
+    }
+    .calendarDay{
+      min-height:90px;
+      padding:10px;
+      border-radius:14px;
+      background:rgba(255,251,243,.72);
+      border:1px solid rgba(94,76,59,.18);
+      color:#2f2218;
+      text-align:left;
+      box-shadow:none;
+    }
+    .calendarDay.is-selected{
+      border-color:#6b8a49;
+      background:rgba(231,243,214,.95);
+    }
+    .calendarDay.has-event{
+      box-shadow:inset 0 0 0 2px rgba(182,72,57,.35);
+    }
+    .calendarDay small{
+      display:block;
+      color:#866a50;
+      margin-top:6px;
+      font-size:.78rem;
+    }
+    .eventList{
+      display:grid;
+      gap:10px;
+    }
+    .eventCard{
+      padding:14px;
+      border-radius:14px;
+      background:#f8f1e3;
+      border:1px solid rgba(79,56,40,.14);
+      color:#32251b;
+    }
+    @media (max-width:900px){
+      .calendarGrid{grid-template-columns:repeat(2, minmax(0, 1fr));}
+    }
+    @media (max-width:640px){
+      .calendarGrid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Event Planner</h1>
+          <div class="subtitle">Add events to real dates and see them reflected on a month calendar you can click through.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Events</span>
+          <h2>Plan A Date</h2>
+          <p>Save events with a date, time, place, and notes. The calendar view highlights days that already have events.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid2">
+            <div class="field">
+              <label for="eventTitle">Event</label>
+              <input id="eventTitle" type="text" placeholder="Example: Dentist appointment" />
+            </div>
+            <div class="field">
+              <label for="eventCategory">Category</label>
+              <select id="eventCategory">
+                <option value="personal">Personal</option>
+                <option value="work">Work</option>
+                <option value="social">Social</option>
+                <option value="health">Health</option>
+                <option value="family">Family</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid3" style="margin-top:12px;">
+            <div class="field">
+              <label for="eventDate">Date</label>
+              <input id="eventDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="eventTime">Time</label>
+              <input id="eventTime" type="text" placeholder="Example: 2:30 PM" />
+            </div>
+            <div class="field">
+              <label for="eventLocation">Location</label>
+              <input id="eventLocation" type="text" placeholder="Office, Zoom, Main Street..." />
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="eventNotes">Notes</label>
+            <textarea id="eventNotes" placeholder="Details, reminders, what to bring, who to call..."></textarea>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saving creates an event record and marks the date on the calendar.</span>
+            <button id="btnSave" class="btn-blood" type="button">Save Event</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Selected Day</h2>
+          <p>Click a date in the calendar to filter the event list below.</p>
+        </div>
+        <div class="panelBody">
+          <div id="selectedDateText" class="summaryBox">No date selected yet.</div>
+          <div id="dayEvents" class="eventList" style="margin-top:12px;"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="toolCard" style="margin-top:18px;">
+      <div class="toolHead">
+        <span class="toolTag">Calendar</span>
+        <h2>Month View</h2>
+      </div>
+      <div class="toolBody">
+        <div class="calendarHead">
+          <button id="btnPrevMonth" class="btn-paper btn-small" type="button">Previous</button>
+          <div id="calendarMonth" class="summaryBox" style="padding:10px 14px;">Month</div>
+          <button id="btnNextMonth" class="btn-paper btn-small" type="button">Next</button>
+        </div>
+        <div class="calendarGrid" id="calendarGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const els = {
+      eventTitle: document.getElementById("eventTitle"),
+      eventCategory: document.getElementById("eventCategory"),
+      eventDate: document.getElementById("eventDate"),
+      eventTime: document.getElementById("eventTime"),
+      eventLocation: document.getElementById("eventLocation"),
+      eventNotes: document.getElementById("eventNotes"),
+      btnSave: document.getElementById("btnSave"),
+      selectedDateText: document.getElementById("selectedDateText"),
+      dayEvents: document.getElementById("dayEvents"),
+      btnPrevMonth: document.getElementById("btnPrevMonth"),
+      btnNextMonth: document.getElementById("btnNextMonth"),
+      calendarMonth: document.getElementById("calendarMonth"),
+      calendarGrid: document.getElementById("calendarGrid"),
+      toast: document.getElementById("toast")
+    };
+
+    let selectedDate = ZombieJournal.todayISO();
+    let monthCursor = ZombieJournal.todayISO().slice(0, 7);
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function allEvents(){
+      return ZombieJournal.loadState().records.filter(record => record.type === "event");
+    }
+
+    function shiftMonth(yyyyMm, delta){
+      const [year, month] = yyyyMm.split("-").map(Number);
+      const date = new Date(year, month - 1 + delta, 1);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function renderDayEvents(){
+      els.selectedDateText.textContent = `Events for ${selectedDate}`;
+      const events = allEvents().filter(record => record.date === selectedDate);
+      els.dayEvents.innerHTML = "";
+      if(!events.length){
+        els.dayEvents.innerHTML = '<div class="empty">No events on this date.</div>';
+        return;
+      }
+      events.forEach(record => {
+        const card = document.createElement("div");
+        card.className = "eventCard";
+        card.innerHTML = `<strong>${record.details.title || record.title}</strong><div>${record.details.time || "No time"} | ${record.details.location || "No location"}</div><div style="margin-top:6px;">${record.details.notes || ""}</div>`;
+        els.dayEvents.appendChild(card);
+      });
+    }
+
+    function renderCalendar(){
+      const [year, month] = monthCursor.split("-").map(Number);
+      const first = new Date(year, month - 1, 1);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const firstWeekday = (first.getDay() + 6) % 7;
+      const eventDates = new Set(allEvents().map(record => record.date));
+
+      els.calendarMonth.textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      els.calendarGrid.innerHTML = "";
+
+      WEEKDAYS.forEach(day => {
+        const label = document.createElement("div");
+        label.className = "calendarDow";
+        label.textContent = day;
+        els.calendarGrid.appendChild(label);
+      });
+
+      for(let i = 0; i < firstWeekday; i++){
+        const blank = document.createElement("div");
+        els.calendarGrid.appendChild(blank);
+      }
+
+      for(let day = 1; day <= daysInMonth; day++){
+        const iso = `${monthCursor}-${String(day).padStart(2, "0")}`;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendarDay";
+        if(iso === selectedDate) button.classList.add("is-selected");
+        if(eventDates.has(iso)) button.classList.add("has-event");
+        const count = allEvents().filter(record => record.date === iso).length;
+        button.innerHTML = `<strong>${day}</strong><small>${count ? `${count} event${count === 1 ? "" : "s"}` : "No events"}</small>`;
+        button.addEventListener("click", () => {
+          selectedDate = iso;
+          els.eventDate.value = iso;
+          renderCalendar();
+          renderDayEvents();
+        });
+        els.calendarGrid.appendChild(button);
+      }
+    }
+
+    els.eventDate.value = selectedDate;
+    renderCalendar();
+    renderDayEvents();
+
+    els.btnPrevMonth.addEventListener("click", () => {
+      monthCursor = shiftMonth(monthCursor, -1);
+      renderCalendar();
+    });
+    els.btnNextMonth.addEventListener("click", () => {
+      monthCursor = shiftMonth(monthCursor, 1);
+      renderCalendar();
+    });
+    els.btnSave.addEventListener("click", () => {
+      const date = els.eventDate.value || ZombieJournal.todayISO();
+      selectedDate = date;
+      monthCursor = date.slice(0, 7);
+      const details = {
+        title: els.eventTitle.value.trim(),
+        category: els.eventCategory.value,
+        time: els.eventTime.value.trim(),
+        location: els.eventLocation.value.trim(),
+        notes: els.eventNotes.value.trim()
+      };
+      const summary = `${details.title || "Untitled event"} | ${details.time || "No time"} | ${details.location || "No location"}`;
+      ZombieJournal.addRecord("event", summary, details, date);
+      renderCalendar();
+      renderDayEvents();
+      toast("Event saved.");
+    });
+  </script>
+</body>
+</html>

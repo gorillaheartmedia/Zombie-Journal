@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Skill Builder - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Skill Builder</h1>
+          <div class="subtitle">Pick one skill, shrink it into practice, and give it a better chance of sticking.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Skill Building</span>
+          <h2>Train One Useful Thing</h2>
+          <p>Use this page for emotional regulation, communication, boundaries, routines, or any other skill that gets stronger through small repetitions.</p>
+        </div>
+        <div class="toolBody">
+          <div class="grid3">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="skillName">Skill name</label>
+              <input id="skillName" type="text" placeholder="Example: asking for help, grounding, saying no" />
+            </div>
+            <div class="field">
+              <label for="timeframe">Practice window</label>
+              <input id="timeframe" type="text" placeholder="Example: this week, next 10 days" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="why">Why this skill matters now</label>
+              <textarea id="why" placeholder="What problem gets easier if this skill improves?"></textarea>
+            </div>
+            <div class="field">
+              <label for="practice">Tiny practice</label>
+              <textarea id="practice" placeholder="What is the smallest repeatable version of this skill?"></textarea>
+            </div>
+          </div>
+          <div class="grid3" style="margin-top:12px;">
+            <div class="field">
+              <label for="cue">Practice cue</label>
+              <textarea id="cue" placeholder="When will you remember to do it?"></textarea>
+            </div>
+            <div class="field">
+              <label for="friction">Likely friction</label>
+              <textarea id="friction" placeholder="What gets in the way?"></textarea>
+            </div>
+            <div class="field">
+              <label for="support">Support or workaround</label>
+              <textarea id="support" placeholder="What makes practice easier?"></textarea>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="progress">How you will know it is working</label>
+              <textarea id="progress" placeholder="What would count as real progress?"></textarea>
+            </div>
+            <div class="field">
+              <label for="nextStep">Next rep</label>
+              <textarea id="nextStep" placeholder="What is the next concrete repetition?"></textarea>
+            </div>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saved as a skill building record.</span>
+            <button id="btnSave" class="btn-blood">Save Skill Plan</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Skill Plans</h2>
+        </div>
+        <div class="panelBody">
+          <div id="recentList" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      date: document.getElementById("date"),
+      skillName: document.getElementById("skillName"),
+      timeframe: document.getElementById("timeframe"),
+      why: document.getElementById("why"),
+      practice: document.getElementById("practice"),
+      cue: document.getElementById("cue"),
+      friction: document.getElementById("friction"),
+      support: document.getElementById("support"),
+      progress: document.getElementById("progress"),
+      nextStep: document.getElementById("nextStep"),
+      btnSave: document.getElementById("btnSave"),
+      recentList: document.getElementById("recentList"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function renderRecent(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "skill").slice(0, 5);
+      els.recentList.innerHTML = "";
+      if(!records.length){
+        els.recentList.innerHTML = '<div class="empty">No skill plans saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentList.appendChild(item);
+      });
+    }
+
+    els.date.value = ZombieJournal.todayISO();
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const details = {
+        skillName: els.skillName.value.trim(),
+        timeframe: els.timeframe.value.trim(),
+        why: els.why.value.trim(),
+        practice: els.practice.value.trim(),
+        cue: els.cue.value.trim(),
+        friction: els.friction.value.trim(),
+        support: els.support.value.trim(),
+        progress: els.progress.value.trim(),
+        nextStep: els.nextStep.value.trim()
+      };
+      const summary = details.skillName || details.practice || details.why || "Skill plan saved.";
+      ZombieJournal.addRecord("skill", summary, details, date);
+      renderRecent();
+      toast("Skill plan saved.");
+    });
+
+    renderRecent();
+  </script>
+</body>
+</html>

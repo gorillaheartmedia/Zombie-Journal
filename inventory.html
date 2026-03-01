@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Inventory Tracker - Zombie Journal</title>
+  <style>
+    .inventoryWrap{
+      width:min(1480px, calc(100% - 28px));
+      margin:0 auto;
+    }
+    .inventorySheet{
+      padding:22px;
+      border-radius:20px;
+      background:linear-gradient(180deg, rgba(241,230,208,.98), rgba(223,203,168,.98));
+      border:1px solid rgba(79,56,40,.16);
+      box-shadow:var(--shadow);
+      color:var(--ink);
+    }
+    .inventoryTable{
+      display:grid;
+      gap:8px;
+    }
+    .inventoryRow{
+      display:grid;
+      grid-template-columns:1.4fr .8fr .8fr .8fr .9fr auto;
+      gap:8px;
+      align-items:end;
+      padding:12px 14px;
+      border-radius:12px;
+      background:rgba(255,255,255,.45);
+      border:1px solid rgba(94,76,59,.14);
+    }
+    .inventoryRow.is-low{
+      border-color:#b64839;
+      background:rgba(255,233,227,.92);
+    }
+    .inventoryHeader{
+      display:grid;
+      grid-template-columns:1.4fr .8fr .8fr .8fr .9fr auto;
+      gap:10px;
+      padding:0 14px 8px;
+      color:#6c5643;
+      font-size:.88rem;
+      font-weight:700;
+      letter-spacing:.03em;
+      border-bottom:1px solid rgba(94,76,59,.18);
+    }
+    .inventoryAlert{
+      padding:14px;
+      border-radius:16px;
+      background:rgba(255,241,222,.92);
+      border:1px dashed rgba(182,72,57,.4);
+      color:#4a2b21;
+    }
+    .inventoryStats{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:12px;
+    }
+    .inventoryStat{
+      padding:14px;
+      border-radius:16px;
+      background:#f8f1e3;
+      border:1px solid rgba(79,56,40,.14);
+      color:#32251b;
+    }
+    .inventoryStat strong{
+      display:block;
+      font-size:1.35rem;
+    }
+    .inventoryMeta{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:14px;
+    }
+    .sheetFooter{
+      margin-top:16px;
+      padding-top:16px;
+      border-top:1px solid rgba(94,76,59,.18);
+    }
+    .historyPanel{
+      margin-top:18px;
+    }
+    .inventoryRow label{
+      display:none;
+    }
+    .inventoryRow input{
+      min-height:44px;
+    }
+    @media (max-width:980px){
+      .inventoryWrap{width:min(100% - 18px, 1480px)}
+      .inventoryMeta{grid-template-columns:1fr}
+      .inventoryHeader{display:none}
+      .inventoryRow{grid-template-columns:1fr}
+      .inventoryStats{grid-template-columns:1fr}
+      .inventoryRow label{display:block;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Inventory Tracker</h1>
+          <div class="subtitle">Itemize supplies, estimate daily use, calculate days left, and get low-stock warnings before things quietly disappear.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="inventoryWrap">
+    <section class="inventorySheet">
+      <div class="toolHead" style="padding:0 0 10px;">
+          <span class="toolTag">Inventory</span>
+          <h2>Track Supplies</h2>
+          <p>Add items, quantities, daily use, and cost. The page calculates days left automatically and flags low stock.</p>
+      </div>
+      <div class="toolBody" style="padding:0;">
+          <div class="inventoryMeta">
+            <div class="field">
+              <label for="inventoryName">Inventory name</label>
+              <input id="inventoryName" type="text" placeholder="Example: Pantry + cleaning supplies" />
+            </div>
+            <div class="field">
+              <label for="inventoryDate">Inventory date</label>
+              <input id="inventoryDate" type="date" />
+            </div>
+          </div>
+
+          <div id="inventoryAlerts" style="margin-top:16px;"></div>
+
+          <div class="inventoryStats" style="margin-top:16px;">
+            <div class="inventoryStat"><strong id="statItems">0</strong><span>Total items</span></div>
+            <div class="inventoryStat"><strong id="statLow">0</strong><span>Low-stock items</span></div>
+            <div class="inventoryStat"><strong id="statValue">$0.00</strong><span>Total estimated value</span></div>
+            <div class="inventoryStat"><strong id="statDays">0</strong><span>Average days left</span></div>
+          </div>
+
+          <div class="inventoryHeader" style="margin-top:18px;">
+            <div>Item</div>
+            <div>Count</div>
+            <div>Daily use</div>
+            <div>Days left</div>
+            <div>Cost</div>
+            <div></div>
+          </div>
+          <div id="inventoryRows" class="inventoryTable" style="margin-top:8px;"></div>
+
+          <div class="saveRow sheetFooter">
+            <button id="btnAddRow" class="btn-paper" type="button">Add Item</button>
+            <div class="goalActions">
+              <button id="btnExportCsv" class="btn-ghost btn-small" type="button">Export CSV</button>
+              <button id="btnSave" class="btn-blood" type="button">Save Inventory Snapshot</button>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="panel historyPanel">
+        <div class="panelHead">
+          <h2>Recent Inventory Snapshots</h2>
+          <p>Keep a running history of what you had, what was low, and what needed replacing.</p>
+        </div>
+        <div class="panelBody">
+          <div id="recentInventory" class="recentList"></div>
+        </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      inventoryName: document.getElementById("inventoryName"),
+      inventoryDate: document.getElementById("inventoryDate"),
+      inventoryAlerts: document.getElementById("inventoryAlerts"),
+      inventoryRows: document.getElementById("inventoryRows"),
+      statItems: document.getElementById("statItems"),
+      statLow: document.getElementById("statLow"),
+      statValue: document.getElementById("statValue"),
+      statDays: document.getElementById("statDays"),
+      btnAddRow: document.getElementById("btnAddRow"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      btnSave: document.getElementById("btnSave"),
+      recentInventory: document.getElementById("recentInventory"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function amount(value){
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function currency(value){
+      return value.toLocaleString(undefined, { style: "currency", currency: "USD" });
+    }
+
+    function daysLeft(count, dailyUse){
+      if(dailyUse <= 0) return "";
+      return Math.floor(count / dailyUse);
+    }
+
+    function addRow(item){
+      const row = document.createElement("div");
+      row.className = "inventoryRow";
+      row.innerHTML = `
+        <div class="field">
+          <label>Item</label>
+          <input data-field="item" type="text" placeholder="Example: Oat milk" value="${item && item.item ? item.item : ""}" />
+        </div>
+        <div class="field">
+          <label>Count</label>
+          <input data-field="count" type="number" min="0" step="1" value="${item && typeof item.count !== "undefined" ? item.count : ""}" />
+        </div>
+        <div class="field">
+          <label>Daily use</label>
+          <input data-field="dailyUse" type="number" min="0" step="0.01" value="${item && typeof item.dailyUse !== "undefined" ? item.dailyUse : ""}" />
+        </div>
+        <div class="field">
+          <label>Days left</label>
+          <input data-field="daysLeft" type="text" value="${item && item.daysLeft !== "" && typeof item.daysLeft !== "undefined" ? item.daysLeft : ""}" readonly />
+        </div>
+        <div class="field">
+          <label>Cost</label>
+          <input data-field="cost" type="number" min="0" step="0.01" value="${item && typeof item.cost !== "undefined" ? item.cost : ""}" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn-blood btn-small" type="button">Remove</button>
+        </div>
+      `;
+
+      const countInput = row.querySelector('[data-field="count"]');
+      const useInput = row.querySelector('[data-field="dailyUse"]');
+      const daysInput = row.querySelector('[data-field="daysLeft"]');
+      const removeBtn = row.querySelector("button");
+
+      function syncRow(){
+        const count = amount(countInput.value);
+        const dailyUse = amount(useInput.value);
+        const remaining = daysLeft(count, dailyUse);
+        daysInput.value = remaining === "" ? "" : String(remaining);
+        row.classList.toggle("is-low", remaining !== "" && remaining <= 3);
+        renderSummary();
+      }
+
+      countInput.addEventListener("input", syncRow);
+      useInput.addEventListener("input", syncRow);
+      row.querySelector('[data-field="cost"]').addEventListener("input", renderSummary);
+      row.querySelector('[data-field="item"]').addEventListener("input", renderSummary);
+
+      removeBtn.addEventListener("click", () => {
+        row.remove();
+        renderSummary();
+      });
+
+      els.inventoryRows.appendChild(row);
+      syncRow();
+    }
+
+    function collectRows(){
+      return [...els.inventoryRows.querySelectorAll(".inventoryRow")].map(row => {
+        const item = row.querySelector('[data-field="item"]').value.trim();
+        const count = amount(row.querySelector('[data-field="count"]').value);
+        const dailyUse = amount(row.querySelector('[data-field="dailyUse"]').value);
+        const cost = amount(row.querySelector('[data-field="cost"]').value);
+        const left = daysLeft(count, dailyUse);
+        return {
+          item,
+          count,
+          dailyUse,
+          daysLeft: left === "" ? "" : left,
+          cost,
+          low: left !== "" && left <= 3
+        };
+      }).filter(item => item.item || item.count || item.dailyUse || item.cost);
+    }
+
+    function renderAlerts(items){
+      const lowItems = items.filter(item => item.low);
+      els.inventoryAlerts.innerHTML = "";
+      if(!lowItems.length){
+        return;
+      }
+      const alert = document.createElement("div");
+      alert.className = "inventoryAlert";
+      const names = lowItems.map(item => `${item.item || "Unnamed item"} (${item.daysLeft} day${item.daysLeft === 1 ? "" : "s"} left)`).join(", ");
+      alert.textContent = `Low-stock reminder: ${names}`;
+      els.inventoryAlerts.appendChild(alert);
+    }
+
+    function renderSummary(){
+      const items = collectRows();
+      const lowItems = items.filter(item => item.low);
+      const totalValue = items.reduce((sum, item) => sum + item.cost, 0);
+      const withDays = items.filter(item => item.daysLeft !== "");
+      const avgDays = withDays.length
+        ? Math.round(withDays.reduce((sum, item) => sum + item.daysLeft, 0) / withDays.length)
+        : 0;
+
+      els.statItems.textContent = String(items.length);
+      els.statLow.textContent = String(lowItems.length);
+      els.statValue.textContent = currency(totalValue);
+      els.statDays.textContent = String(avgDays);
+      renderAlerts(items);
+    }
+
+    function renderRecentInventory(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "inventory").slice(0, 6);
+      els.recentInventory.innerHTML = "";
+      if(!records.length){
+        els.recentInventory.innerHTML = '<div class="empty">No inventory snapshots saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentInventory.appendChild(item);
+      });
+    }
+
+    els.inventoryDate.value = ZombieJournal.todayISO();
+    addRow();
+    addRow();
+    renderRecentInventory();
+
+    els.btnAddRow.addEventListener("click", () => addRow());
+    els.btnExportCsv.addEventListener("click", () => {
+      const date = els.inventoryDate.value || ZombieJournal.todayISO();
+      const items = collectRows();
+      const rows = items.map(item => ({
+        inventory_name: els.inventoryName.value.trim(),
+        inventory_date: date,
+        item: item.item,
+        inventory_count: item.count,
+        daily_use: item.dailyUse,
+        days_left: item.daysLeft,
+        cost: item.cost,
+        low_stock: item.low ? "yes" : "no"
+      }));
+      ZombieJournal.downloadCSV(`inventory-${date}.csv`, rows);
+      toast("Inventory exported to CSV.");
+    });
+    els.btnSave.addEventListener("click", () => {
+      const items = collectRows();
+      const lowItems = items.filter(item => item.low).length;
+      const totalValue = items.reduce((sum, item) => sum + item.cost, 0);
+      const date = els.inventoryDate.value || ZombieJournal.todayISO();
+      const details = {
+        inventoryName: els.inventoryName.value.trim(),
+        items,
+        lowItems,
+        totalValue,
+        inventoryDate: date
+      };
+      const summary = `${items.length} items tracked | ${lowItems} low-stock | value ${currency(totalValue)}`;
+      ZombieJournal.addRecord("inventory", summary, details, date);
+      renderRecentInventory();
+      toast("Inventory snapshot saved.");
+    });
+  </script>
+</body>
+</html>

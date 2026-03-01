@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Bunker Values - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Bunker Values</h1>
+          <div class="subtitle">A separate values page for clarifying what still matters when the noise gets loud.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Values</span>
+          <h2>Pick the Principles</h2>
+          <p>Select up to five values, explain why they matter, and name one action that proves them.</p>
+        </div>
+        <div class="toolBody">
+          <div class="field">
+            <label>Choose up to five</label>
+            <div id="valuesOptions" class="chipWrap"></div>
+          </div>
+          <div class="grid2" style="margin-top:14px;">
+            <div class="field">
+              <label for="why">Why these values matter now</label>
+              <textarea id="why" placeholder="Why do these belong on the bunker wall?"></textarea>
+            </div>
+            <div class="field">
+              <label for="action">One way to live them this week</label>
+              <textarea id="action" placeholder="Small, concrete action."></textarea>
+            </div>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saved as a core values record.</span>
+            <button id="btnSave" class="btn-blood">Save Core Values</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Reminder</h2>
+        </div>
+        <div class="panelBody">
+          <div class="summaryBox">Values are not mood-dependent. This page helps you separate what matters from whatever today is yelling about.</div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      valuesOptions: document.getElementById("valuesOptions"),
+      why: document.getElementById("why"),
+      action: document.getElementById("action"),
+      btnSave: document.getElementById("btnSave"),
+      toast: document.getElementById("toast")
+    };
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+    function selectedValues(){
+      return [...els.valuesOptions.querySelectorAll("input:checked")].map(input => input.value);
+    }
+    ZombieJournal.VALUE_OPTIONS.forEach(value => {
+      const label = document.createElement("label");
+      label.className = "chip";
+      label.innerHTML = `<input type="checkbox" value="${value}"> <span>${value}</span>`;
+      els.valuesOptions.appendChild(label);
+    });
+    els.valuesOptions.addEventListener("change", event => {
+      if(selectedValues().length > 5){
+        event.target.checked = false;
+        toast("Choose five values or fewer.");
+      }
+    });
+    els.btnSave.addEventListener("click", () => {
+      const values = selectedValues();
+      const details = {
+        values,
+        why: els.why.value.trim(),
+        action: els.action.value.trim()
+      };
+      const summary = values.length ? `Declared values: ${values.join(", ")}` : "No values selected.";
+      ZombieJournal.addRecord("values", summary, details, ZombieJournal.todayISO());
+      toast("Core values saved.");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    .crisisCard{
+      border-radius:24px;
+      padding:22px;
+      background:linear-gradient(180deg, rgba(255,247,235,.98), rgba(231,210,181,.96));
+      border:1px solid rgba(94,76,59,.18);
+      box-shadow:var(--shadow);
+      color:var(--ink);
+    }
+    .crisisBanner{
+      margin-bottom:18px;
+      padding:16px 18px;
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(191,74,57,.14), rgba(255,243,236,.9));
+      border:1px solid rgba(182,72,57,.24);
+    }
+    .crisisGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .crisisReminder{
+      margin-top:16px;
+      padding:18px;
+      border-radius:18px;
+      background:#2d1d16;
+      color:#f8ecdb;
+      font-family:"Special Elite", serif;
+      line-height:1.7;
+    }
+    .crisisSupport{
+      margin-top:16px;
+      font-size:.93rem;
+      color:#634b3c;
+    }
+    @media (max-width:900px){
+      .crisisGrid{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+  <title>Crisis Card - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Crisis Card</h1>
+          <div class="subtitle">One screen for the version of you that needs the next safe step, not a perfect plan.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="crisisCard">
+        <div class="toolHead" style="padding:0 0 10px;">
+          <span class="toolTag">Crisis</span>
+          <h2>Use This When Everything Narrows</h2>
+          <p>Keep this short enough to use under pressure. Focus on immediate safety, simple actions, and people you can reach.</p>
+        </div>
+        <div class="crisisBanner">
+          If you are in immediate danger or may act on thoughts of harming yourself or someone else, call emergency services now or go to the nearest emergency room.
+        </div>
+        <div class="toolBody" style="padding:0;">
+          <div class="grid2">
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" type="date" />
+            </div>
+            <div class="field">
+              <label for="cardName">Card name</label>
+              <input id="cardName" type="text" placeholder="Example: Midnight panic card" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="signs">What tells me I am entering a crisis?</label>
+              <textarea id="signs" placeholder="Racing thoughts, shaking, crying, urge to disappear, can’t think straight."></textarea>
+            </div>
+            <div class="field">
+              <label for="goal">What is the goal for the next 10 minutes?</label>
+              <textarea id="goal" placeholder="Stay safe, slow down, get near another person, take meds, get through the wave."></textarea>
+            </div>
+          </div>
+          <div class="crisisGrid" style="margin-top:12px;">
+            <div class="field">
+              <label for="stepOne">Step 1</label>
+              <textarea id="stepOne" placeholder="Smallest first action."></textarea>
+            </div>
+            <div class="field">
+              <label for="stepTwo">Step 2</label>
+              <textarea id="stepTwo" placeholder="Second action if step 1 is done."></textarea>
+            </div>
+            <div class="field">
+              <label for="stepThree">Step 3</label>
+              <textarea id="stepThree" placeholder="Third action if you need more structure."></textarea>
+            </div>
+            <div class="field">
+              <label for="environment">Make the environment safer</label>
+              <textarea id="environment" placeholder="Move to living room, hand over car keys, put sharp objects away, unlock phone, turn on lights."></textarea>
+            </div>
+          </div>
+          <div class="crisisGrid" style="margin-top:12px;">
+            <div class="field">
+              <label for="contactOne">First person or support to contact</label>
+              <textarea id="contactOne" placeholder="Name, number, and what to say."></textarea>
+            </div>
+            <div class="field">
+              <label for="contactTwo">Second backup contact</label>
+              <textarea id="contactTwo" placeholder="Backup if the first contact is not available."></textarea>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="hotline">Crisis line / professional support</label>
+              <textarea id="hotline" placeholder="Doctor, therapist, hotline, urgent care, ER."></textarea>
+            </div>
+            <div class="field">
+              <label for="meds">Medication or health notes</label>
+              <textarea id="meds" placeholder="PRN instructions, allergies, take water first, do not mix with alcohol, etc."></textarea>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="reminder">Reminder to read when thinking gets bad</label>
+            <textarea id="reminder" placeholder="You only need the next safe step. This wave can pass. Call someone before deciding anything."></textarea>
+          </div>
+          <div id="reminderPreview" class="crisisReminder">Your reminder to yourself will appear here.</div>
+          <div class="saveRow">
+            <span class="muted">Saved as a crisis card record.</span>
+            <button id="btnSave" class="btn-blood">Save Crisis Card</button>
+          </div>
+          <div class="crisisSupport">If you are in the U.S. and need immediate crisis support, 988 is the Suicide & Crisis Lifeline.</div>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Cards</h2>
+        </div>
+        <div class="panelBody">
+          <div id="recentList" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      date: document.getElementById("date"),
+      cardName: document.getElementById("cardName"),
+      signs: document.getElementById("signs"),
+      goal: document.getElementById("goal"),
+      stepOne: document.getElementById("stepOne"),
+      stepTwo: document.getElementById("stepTwo"),
+      stepThree: document.getElementById("stepThree"),
+      environment: document.getElementById("environment"),
+      contactOne: document.getElementById("contactOne"),
+      contactTwo: document.getElementById("contactTwo"),
+      hotline: document.getElementById("hotline"),
+      meds: document.getElementById("meds"),
+      reminder: document.getElementById("reminder"),
+      reminderPreview: document.getElementById("reminderPreview"),
+      btnSave: document.getElementById("btnSave"),
+      recentList: document.getElementById("recentList"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function renderReminder(){
+      const text = els.reminder.value.trim();
+      els.reminderPreview.textContent = text || "Your reminder to yourself will appear here.";
+    }
+
+    function renderRecent(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "crisis").slice(0, 5);
+      els.recentList.innerHTML = "";
+      if(!records.length){
+        els.recentList.innerHTML = '<div class="empty">No crisis cards saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.title}</strong><div>${record.summary}</div>`;
+        els.recentList.appendChild(item);
+      });
+    }
+
+    els.date.value = ZombieJournal.todayISO();
+    els.reminder.addEventListener("input", renderReminder);
+    els.btnSave.addEventListener("click", () => {
+      const date = els.date.value || ZombieJournal.todayISO();
+      const details = {
+        cardName: els.cardName.value.trim(),
+        signs: els.signs.value.trim(),
+        goal: els.goal.value.trim(),
+        stepOne: els.stepOne.value.trim(),
+        stepTwo: els.stepTwo.value.trim(),
+        stepThree: els.stepThree.value.trim(),
+        environment: els.environment.value.trim(),
+        contactOne: els.contactOne.value.trim(),
+        contactTwo: els.contactTwo.value.trim(),
+        hotline: els.hotline.value.trim(),
+        meds: els.meds.value.trim(),
+        reminder: els.reminder.value.trim()
+      };
+      const summary = details.cardName || details.goal || details.stepOne || "Crisis card saved.";
+      ZombieJournal.addRecord("crisis", summary, details, date);
+      renderRecent();
+      toast("Crisis card saved.");
+    });
+
+    renderReminder();
+    renderRecent();
+  </script>
+</body>
+</html>

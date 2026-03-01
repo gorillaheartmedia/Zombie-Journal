@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Safehouse Goals - Zombie Journal</title>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Safehouse Goals</h1>
+          <div class="subtitle">A visual goal board with clickable weekly tiles, fast updates, and reusable goal cards.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="sectionStack">
+      <article class="toolCard">
+        <div class="toolHead">
+          <span class="toolTag">Goal Control</span>
+          <h2>Build Or Update A Goal Card</h2>
+          <p>Create a goal once, then come back and update it by editing the card or clicking the weekly completion tiles on the board below.</p>
+        </div>
+        <div class="toolBody">
+          <input id="editingGoalId" type="hidden" />
+          <div class="grid3">
+            <div class="field">
+              <label for="goalTitle">Goal</label>
+              <input id="goalTitle" type="text" placeholder="Example: Walk 20 minutes every day" />
+            </div>
+            <div class="field">
+              <label for="goalCategory">Category</label>
+              <select id="goalCategory">
+                <option value="health">Health</option>
+                <option value="work">Work</option>
+                <option value="relationships">Relationships</option>
+                <option value="money">Money</option>
+                <option value="home">Home</option>
+                <option value="creative">Creative</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="goalTarget">Target date</label>
+              <input id="goalTarget" type="date" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="goalStatus">Status</label>
+              <select id="goalStatus">
+                <option value="planning">Planning</option>
+                <option value="active">Active</option>
+                <option value="stalled">Stalled</option>
+                <option value="complete">Complete</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="goalProgress">Progress</label>
+              <input id="goalProgress" type="range" min="0" max="100" value="25" />
+              <div id="goalProgressLabel" class="muted">25% complete</div>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="field">
+              <label for="goalWhy">Why this matters</label>
+              <textarea id="goalWhy" placeholder="Why this goal is worth protecting."></textarea>
+            </div>
+            <div class="field">
+              <label for="goalNext">Next action</label>
+              <textarea id="goalNext" placeholder="The next visible action, not the entire plan."></textarea>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="goalBlockers">Current blockers</label>
+            <textarea id="goalBlockers" placeholder="What keeps dragging this goal into the mud?"></textarea>
+          </div>
+          <div class="saveRow">
+            <span class="muted">Saving updates the board card and also creates a new archive snapshot.</span>
+            <div class="goalActions">
+              <button id="btnReset" class="btn-paper btn-small" type="button">New Goal Card</button>
+              <button id="btnSave" class="btn-blood btn-small" type="button">Save Goal Card</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <section class="pageLayout">
+        <article class="toolCard">
+          <div class="toolHead">
+            <span class="toolTag">Visual Board</span>
+            <h2>This Week's Goal Cards</h2>
+            <p>Click a day tile to mark that goal complete for that day. Click edit to reload the card into the form.</p>
+          </div>
+          <div class="toolBody">
+            <div id="weekLabel" class="summaryBox"></div>
+            <div id="goalBoard" class="goalBoard" style="margin-top:16px;"></div>
+          </div>
+        </article>
+
+        <aside class="panel">
+          <div class="panelHead">
+            <h2>Recent Goal Snapshots</h2>
+            <p>The board is live state. The list below is your archive trail.</p>
+          </div>
+          <div class="panelBody">
+            <div id="recentGoals" class="recentList"></div>
+          </div>
+        </aside>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const els = {
+      editingGoalId: document.getElementById("editingGoalId"),
+      goalTitle: document.getElementById("goalTitle"),
+      goalCategory: document.getElementById("goalCategory"),
+      goalTarget: document.getElementById("goalTarget"),
+      goalStatus: document.getElementById("goalStatus"),
+      goalProgress: document.getElementById("goalProgress"),
+      goalProgressLabel: document.getElementById("goalProgressLabel"),
+      goalWhy: document.getElementById("goalWhy"),
+      goalNext: document.getElementById("goalNext"),
+      goalBlockers: document.getElementById("goalBlockers"),
+      btnReset: document.getElementById("btnReset"),
+      btnSave: document.getElementById("btnSave"),
+      weekLabel: document.getElementById("weekLabel"),
+      goalBoard: document.getElementById("goalBoard"),
+      recentGoals: document.getElementById("recentGoals"),
+      toast: document.getElementById("toast")
+    };
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function startOfWeek(date){
+      const value = new Date(date);
+      const day = value.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      value.setDate(value.getDate() + diff);
+      value.setHours(0, 0, 0, 0);
+      return value;
+    }
+
+    function isoDate(date){
+      return new Date(date.getTime() - (date.getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
+    }
+
+    function weekDays(){
+      const start = startOfWeek(new Date());
+      return Array.from({ length: 7 }, (_, index) => {
+        const value = new Date(start);
+        value.setDate(start.getDate() + index);
+        return {
+          iso: isoDate(value),
+          short: value.toLocaleDateString(undefined, { weekday: "short" }),
+          day: value.toLocaleDateString(undefined, { day: "numeric" })
+        };
+      });
+    }
+
+    function updateProgressLabel(){
+      els.goalProgressLabel.textContent = `${els.goalProgress.value}% complete`;
+    }
+
+    function resetForm(){
+      els.editingGoalId.value = "";
+      els.goalTitle.value = "";
+      els.goalCategory.value = "health";
+      els.goalTarget.value = "";
+      els.goalStatus.value = "planning";
+      els.goalProgress.value = "25";
+      els.goalWhy.value = "";
+      els.goalNext.value = "";
+      els.goalBlockers.value = "";
+      updateProgressLabel();
+      els.btnSave.textContent = "Save Goal Card";
+    }
+
+    function loadGoalIntoForm(goal){
+      els.editingGoalId.value = goal.id;
+      els.goalTitle.value = goal.title || "";
+      els.goalCategory.value = goal.category || "health";
+      els.goalTarget.value = goal.targetDate || "";
+      els.goalStatus.value = goal.status || "planning";
+      els.goalProgress.value = String(goal.progress || 0);
+      els.goalWhy.value = goal.why || "";
+      els.goalNext.value = goal.nextAction || "";
+      els.goalBlockers.value = goal.blockers || "";
+      updateProgressLabel();
+      els.btnSave.textContent = "Update Goal Card";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goalSummary(goal){
+      return `${goal.title} is ${goal.status} at ${goal.progress}% progress.`;
+    }
+
+    function saveSnapshot(goal){
+      ZombieJournal.addRecord("goal", goalSummary(goal), {
+        goal: goal.title,
+        category: goal.category,
+        targetDate: goal.targetDate,
+        status: goal.status,
+        progress: goal.progress,
+        why: goal.why,
+        nextAction: goal.nextAction,
+        blockers: goal.blockers,
+        completedDates: goal.completedDates
+      }, ZombieJournal.todayISO());
+    }
+
+    function renderWeekLabel(){
+      const days = weekDays();
+      els.weekLabel.textContent = `Week view: ${days[0].iso} through ${days[6].iso}. Click a tile to mark that day done.`;
+    }
+
+    function renderRecentGoals(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "goal").slice(0, 6);
+      els.recentGoals.innerHTML = "";
+      if(!records.length){
+        els.recentGoals.innerHTML = '<div class="empty">No goal snapshots saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        const progress = record.details && typeof record.details.progress !== "undefined" ? `${record.details.progress}%` : "0%";
+        item.innerHTML = `<strong>${record.details.goal || record.title}</strong><div>${record.details.status || "planning"} | ${progress} | target ${record.details.targetDate || "none"}</div>`;
+        els.recentGoals.appendChild(item);
+      });
+    }
+
+    function renderBoard(){
+      const goals = ZombieJournal.getGoals();
+      const days = weekDays();
+      els.goalBoard.innerHTML = "";
+
+      if(!goals.length){
+        els.goalBoard.innerHTML = '<div class="empty">No goal cards yet. Build one above, then use the board tiles to track the week.</div>';
+        return;
+      }
+
+      goals.forEach(goal => {
+        const card = document.createElement("article");
+        card.className = "goalCard";
+        const completedDates = new Set(Array.isArray(goal.completedDates) ? goal.completedDates : []);
+        const doneCount = days.filter(day => completedDates.has(day.iso)).length;
+
+        const strip = document.createElement("div");
+        strip.className = "weekStrip";
+        days.forEach(day => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "dayTile" + (completedDates.has(day.iso) ? " is-done" : "");
+          button.innerHTML = `<small>${day.short}</small><strong>${day.day}</strong>`;
+          button.addEventListener("click", () => {
+            ZombieJournal.toggleGoalDay(goal.id, day.iso);
+            renderBoard();
+          });
+          strip.appendChild(button);
+        });
+
+        card.innerHTML = `
+          <div class="goalCardTop">
+            <div>
+              <span class="tinyLabel">${goal.category}</span>
+              <h3 style="margin:12px 0 6px;">${goal.title}</h3>
+              <div class="goalMeta">${goal.status} | target ${goal.targetDate || "none"} | ${doneCount}/7 days done this week</div>
+            </div>
+            <div class="goalMeta">${goal.progress}%</div>
+          </div>
+          <div class="goalProgressBar"><div class="goalProgressFill" style="width:${goal.progress}%;"></div></div>
+          <div class="goalMeta"><strong style="color:#2f2218;">Next:</strong> ${goal.nextAction || "No next action set yet."}</div>
+          <div class="goalMeta" style="margin-top:6px;"><strong style="color:#2f2218;">Blockers:</strong> ${goal.blockers || "None logged."}</div>
+        `;
+        card.appendChild(strip);
+
+        const actions = document.createElement("div");
+        actions.className = "goalActions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-paper btn-small";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => loadGoalIntoForm(goal));
+
+        const snapshotBtn = document.createElement("button");
+        snapshotBtn.type = "button";
+        snapshotBtn.className = "btn-ghost btn-small";
+        snapshotBtn.textContent = "Save Snapshot";
+        snapshotBtn.addEventListener("click", () => {
+          saveSnapshot(goal);
+          renderRecentGoals();
+          toast("Goal snapshot saved.");
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-blood btn-small";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", () => {
+          ZombieJournal.deleteGoal(goal.id);
+          if(els.editingGoalId.value === goal.id) resetForm();
+          renderBoard();
+          toast("Goal card deleted.");
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(snapshotBtn);
+        actions.appendChild(deleteBtn);
+        card.appendChild(actions);
+        els.goalBoard.appendChild(card);
+      });
+    }
+
+    els.goalProgress.addEventListener("input", updateProgressLabel);
+    els.btnReset.addEventListener("click", resetForm);
+    els.btnSave.addEventListener("click", () => {
+      const existingId = els.editingGoalId.value;
+      const existingGoal = existingId ? ZombieJournal.getGoals().find(goal => goal.id === existingId) : null;
+      const savedGoal = ZombieJournal.saveGoal({
+        id: existingId || "",
+        createdAt: existingGoal ? existingGoal.createdAt : undefined,
+        completedDates: existingGoal ? existingGoal.completedDates : [],
+        title: els.goalTitle.value.trim(),
+        category: els.goalCategory.value,
+        targetDate: els.goalTarget.value,
+        status: els.goalStatus.value,
+        progress: Number(els.goalProgress.value),
+        why: els.goalWhy.value.trim(),
+        nextAction: els.goalNext.value.trim(),
+        blockers: els.goalBlockers.value.trim()
+      });
+      saveSnapshot(savedGoal);
+      renderBoard();
+      renderRecentGoals();
+      loadGoalIntoForm(savedGoal);
+      toast(existingId ? "Goal card updated." : "Goal card created.");
+    });
+
+    resetForm();
+    renderWeekLabel();
+    renderBoard();
+    renderRecentGoals();
+  </script>
+</body>
+</html>

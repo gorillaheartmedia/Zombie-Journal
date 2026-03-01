@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d120f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+  <title>Daily Quote - Zombie Journal</title>
+  <style>
+    .quoteCard{
+      padding:28px;
+      border-radius:22px;
+      background:linear-gradient(180deg, rgba(241,230,208,.98), rgba(223,203,168,.98));
+      border:1px solid rgba(79,56,40,.16);
+      box-shadow:var(--shadow);
+      color:var(--ink);
+    }
+    .quoteText{
+      font-size:clamp(1.35rem, 2.5vw, 2rem);
+      line-height:1.5;
+      margin:18px 0 12px;
+    }
+    .quoteMeta{
+      color:#6a5540;
+      font-size:1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="mark">ZJ</div>
+        <div>
+          <h1>Daily Quote</h1>
+          <div class="subtitle">Pick a category, roll a quote, and save the ones that hit hard enough to keep.</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-paper" href="index.html">Landing Page</a>
+        <a class="btn btn-ghost" href="saved-entries.html">Saved Records</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="pageLayout">
+      <article class="quoteCard">
+        <span class="toolTag">Quotes</span>
+        <h2 style="margin:12px 0 0;">Roll Something Useful</h2>
+        <div class="grid2" style="margin-top:18px;">
+          <div class="field">
+            <label for="quoteCategory">Category</label>
+            <select id="quoteCategory">
+              <option value="stoic">Stoic</option>
+              <option value="existential">Existential</option>
+              <option value="spiritual">Spiritual</option>
+              <option value="self_help">Self-Help</option>
+              <option value="zombie_world">Zombie World</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quoteDate">Date</label>
+            <input id="quoteDate" type="date" />
+          </div>
+        </div>
+
+        <div id="quoteText" class="quoteText">Roll a quote to see what shows up.</div>
+        <div id="quoteMeta" class="quoteMeta">Category: none</div>
+
+        <div class="field" style="margin-top:18px;">
+          <label for="quoteNotes">Why this quote matters today</label>
+          <textarea id="quoteNotes" placeholder="Optional note about why this quote hits, annoys you, or tells the truth."></textarea>
+        </div>
+
+        <div class="saveRow">
+          <div class="goalActions">
+            <button id="btnRoll" class="btn-paper btn-small" type="button">Roll Quote</button>
+            <button id="btnCopy" class="btn-ghost btn-small" type="button">Copy Quote</button>
+          </div>
+          <button id="btnSave" class="btn-blood" type="button">Save Quote</button>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Recent Saved Quotes</h2>
+          <p>Saved quote snapshots show up here and in the archive.</p>
+        </div>
+        <div class="panelBody">
+          <div id="recentQuotes" class="recentList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+  <script>
+    const QUOTES = {
+      stoic: [
+        { text: "You have power over your mind, not outside events.", by: "Marcus Aurelius" },
+        { text: "We suffer more in imagination than in reality.", by: "Seneca" },
+        { text: "No man is free who is not master of himself.", by: "Epictetus" },
+        { text: "The obstacle is the way.", by: "Stoic principle" }
+      ],
+      existential: [
+        { text: "In the depth of winter, I finally learned that within me there lay an invincible summer.", by: "Albert Camus" },
+        { text: "He who has a why to live can bear almost any how.", by: "Friedrich Nietzsche" },
+        { text: "What matters is not the meaning of life in general but the specific meaning of a person's life at a given moment.", by: "Viktor Frankl" },
+        { text: "To live is to suffer, to survive is to find some meaning in the suffering.", by: "Friedrich Nietzsche" }
+      ],
+      spiritual: [
+        { text: "Be still, and know that I am God.", by: "Psalm 46:10" },
+        { text: "The wound is the place where the Light enters you.", by: "Rumi" },
+        { text: "Faith is taking the first step even when you don't see the whole staircase.", by: "Martin Luther King Jr." },
+        { text: "When the soul lies down in that grass, the world is too full to talk about.", by: "Rumi" }
+      ],
+      self_help: [
+        { text: "Small steps taken consistently become very different lives.", by: "Daily practice" },
+        { text: "You do not have to become everything overnight to become someone stronger over time.", by: "Self-help principle" },
+        { text: "Progress is built by repetition, not moods.", by: "Self-help principle" },
+        { text: "The next right action is usually smaller than your fear says it is.", by: "Self-help principle" }
+      ],
+      zombie_world: [
+        { text: "Hope is a better weapon than panic, and lighter to carry.", by: "Survivor proverb" },
+        { text: "Count your supplies, but count your courage too.", by: "Outbreak note" },
+        { text: "The dead may crowd the road, but they do not get to choose your direction.", by: "Field wisdom" },
+        { text: "Every safehouse starts as one person deciding not to give up tonight.", by: "Zombie world reflection" }
+      ]
+    };
+
+    const els = {
+      quoteCategory: document.getElementById("quoteCategory"),
+      quoteDate: document.getElementById("quoteDate"),
+      quoteText: document.getElementById("quoteText"),
+      quoteMeta: document.getElementById("quoteMeta"),
+      quoteNotes: document.getElementById("quoteNotes"),
+      btnRoll: document.getElementById("btnRoll"),
+      btnCopy: document.getElementById("btnCopy"),
+      btnSave: document.getElementById("btnSave"),
+      recentQuotes: document.getElementById("recentQuotes"),
+      toast: document.getElementById("toast")
+    };
+
+    let currentQuote = null;
+
+    function toast(message){
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function prettyCategory(value){
+      return {
+        stoic: "Stoic",
+        existential: "Existential",
+        spiritual: "Spiritual",
+        self_help: "Self-Help",
+        zombie_world: "Zombie World"
+      }[value] || value;
+    }
+
+    function rollQuote(){
+      const category = els.quoteCategory.value;
+      const pool = QUOTES[category] || [];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      currentQuote = { ...pick, category };
+      els.quoteText.textContent = pick.text;
+      els.quoteMeta.textContent = `${prettyCategory(category)} | ${pick.by}`;
+    }
+
+    function renderRecentQuotes(){
+      const records = ZombieJournal.loadState().records.filter(record => record.type === "quote").slice(0, 6);
+      els.recentQuotes.innerHTML = "";
+      if(!records.length){
+        els.recentQuotes.innerHTML = '<div class="empty">No quotes saved yet.</div>';
+        return;
+      }
+      records.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "miniListItem";
+        item.innerHTML = `<strong>${record.details.categoryLabel || "Quote"}</strong><div>${record.details.text || record.summary}</div>`;
+        els.recentQuotes.appendChild(item);
+      });
+    }
+
+    els.quoteDate.value = ZombieJournal.todayISO();
+    rollQuote();
+    renderRecentQuotes();
+
+    els.btnRoll.addEventListener("click", () => {
+      rollQuote();
+      toast("Quote rolled.");
+    });
+    els.btnCopy.addEventListener("click", async () => {
+      if(!currentQuote) return;
+      try{
+        await navigator.clipboard.writeText(`${currentQuote.text} — ${currentQuote.by}`);
+        toast("Quote copied.");
+      }catch(error){
+        toast("Copy failed.");
+      }
+    });
+    els.btnSave.addEventListener("click", () => {
+      if(!currentQuote){
+        toast("Roll a quote first.");
+        return;
+      }
+      const date = els.quoteDate.value || ZombieJournal.todayISO();
+      const details = {
+        category: currentQuote.category,
+        categoryLabel: prettyCategory(currentQuote.category),
+        text: currentQuote.text,
+        author: currentQuote.by,
+        notes: els.quoteNotes.value.trim()
+      };
+      const summary = `${details.text} — ${details.author}`;
+      ZombieJournal.addRecord("quote", summary, details, date);
+      renderRecentQuotes();
+      toast("Quote saved.");
+    });
+  </script>
+</body>
+</html>
